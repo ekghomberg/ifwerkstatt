@@ -1,4 +1,4 @@
-import{connect,rpc}from '../shared.js';
+import{connect,rpc}from '../shared.js?v=310';
 const $=id=>document.getElementById(id);let db,s,busy=false,bits=[],started=false,bonusKind='',bonusTarget=0,bonusBits=[];
 const names=['Strom','Energiezellen','Bordcomputer','Funkantenne','Wissenscheck','Profi'];
 function el(tag,txt){const n=document.createElement(tag);if(txt!==undefined)n.textContent=txt;return n}

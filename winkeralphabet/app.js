@@ -1,3 +1,4 @@
+import {attachHelp} from '../shared.js?v=310';
 /* EKGHo InformatikWerkstatt | Mission Winkeralphabet
    Alle Signale sind neu gezeichnete SVG-Vektoren auf Grundlage des internationalen Winkeralphabets.
    Schülerpunkte sind formative Lernpunkte; Lehrkraft kann die praktische Arbeit separat bewerten. */
@@ -173,7 +174,7 @@ if (directRole === 'lehrer' || directRole === 'schueler') {
   $(directRole === 'lehrer' ? '#teacherTab' : '#studentTab').click();
 }
 await initializeCloud();
-if(runtime==='cloud'){try{const {data:{user}}=await supa.auth.getUser();if(user?.is_anonymous){const {data,error}=await supa.rpc('iw_level_session');if(error)throw error;if(data){if(!data.level1){location.replace('../');}else{student={name:data.name,code:'SESSION-'+data.id,revision:data.revision,id:data.id};variant=data.variant;state=normalizedState(data.state);current=Math.min(5,Math.max(0,state.lastMission||0));renderStudent();$('#logoutBtn').textContent='Alle Level';}}else location.replace('../');}else if(user&&!user.is_anonymous&&directRole==='lehrer'){teacherMode=true;await renderTeacher();$('#logoutBtn').textContent='Alle Level';}else location.replace('../');}catch(e){showMessage('Gemeinsame Anmeldung nicht verfügbar: '+e.message,true);}}
+if(runtime==='cloud'){try{const {data:{user}}=await supa.auth.getUser();if(user?.is_anonymous){const {data,error}=await supa.rpc('iw_level_session');if(error)throw error;if(data){if(!data.level1){location.replace('../');}else if(Array.isArray(data.state?.completed)&&data.state.completed.length===6&&data.state.completed.every(x=>x===true)){location.replace('../?train=1');}else{student={name:data.name,code:'SESSION-'+data.id,revision:data.revision,id:data.id};variant=data.variant;state=normalizedState(data.state);current=Math.min(5,Math.max(0,state.lastMission||0));renderStudent();$('#logoutBtn').textContent='Alle Level';void attachHelp(supa,1,document.querySelector('.top-right'));}}else location.replace('../');}else if(user&&!user.is_anonymous&&directRole==='lehrer'){teacherMode=true;await renderTeacher();$('#logoutBtn').textContent='Alle Level';}else location.replace('../');}catch(e){showMessage('Gemeinsame Anmeldung nicht verfügbar: '+e.message,true);}}
 
 $('#allLevelsLink')?.addEventListener('click',async e=>{if(runtime==='cloud'&&student&&state){e.preventDefault();await persist();await savePromise;location.href='../';}});
 if(runtime==='cloud')setInterval(async()=>{if(!student||!state)return;const {data,error}=await supa.rpc('iw_level_session');if(!error&&(!data||!data.level1))location.replace('../');},5000);

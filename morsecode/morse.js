@@ -1,4 +1,4 @@
-import {connect,rpc} from '../shared.js';
+import {connect,rpc} from '../shared.js?v=310';
 const $=id=>document.getElementById(id);
 const alphabet={A:".-",B:"-...",C:"-.-.",D:"-..",E:".",F:"..-.",G:"--.",H:"....",I:"..",J:".---",K:"-.-",L:".-..",M:"--",N:"-.",O:"---",P:".--.",Q:"--.-",R:".-.",S:"...",T:"-",U:"..-",V:"...-",W:".--",X:"-..-",Y:"-.--",Z:"--..",0:"-----",1:".----",2:"..---",3:"...--",4:"....-",5:".....",6:"-....",7:"--...",8:"---..",9:"----."};
 const encode=w=>w.split(' ').map(s=>[...s].map(c=>alphabet[c]).join(' ')).join(' / ');
