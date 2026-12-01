@@ -1,0 +1,110 @@
+BEGIN;
+CREATE SCHEMA iw_caesar_private;
+REVOKE ALL ON SCHEMA iw_caesar_private FROM PUBLIC,anon,authenticated;
+GRANT USAGE ON SCHEMA iw_caesar_private TO authenticated;
+CREATE TABLE iw_caesar_private.access(course_id uuid PRIMARY KEY REFERENCES iw_private.courses(id) ON DELETE CASCADE,enabled boolean NOT NULL);
+CREATE TABLE iw_caesar_private.overrides(student_id uuid PRIMARY KEY REFERENCES public.iw_students(id) ON DELETE CASCADE,enabled boolean NOT NULL);
+CREATE TABLE iw_caesar_private.results(student_id uuid PRIMARY KEY REFERENCES public.iw_students(id) ON DELETE CASCADE,seed int NOT NULL DEFAULT floor(random()*100000)::int,task int NOT NULL DEFAULT 0 CHECK(task BETWEEN 0 AND 15),errors int NOT NULL DEFAULT 0,practical1 boolean NOT NULL DEFAULT false,practical2 boolean NOT NULL DEFAULT false,started boolean NOT NULL DEFAULT false,exam int NOT NULL DEFAULT 0 CHECK(exam BETWEEN 0 AND 10),points int NOT NULL DEFAULT 0 CHECK(points BETWEEN 0 AND 20),grade int CHECK(grade BETWEEN 1 AND 6),train_seq int NOT NULL DEFAULT 0,streak int NOT NULL DEFAULT 0,best int NOT NULL DEFAULT 0);
+ALTER TABLE iw_caesar_private.access ENABLE ROW LEVEL SECURITY;
+ALTER TABLE iw_caesar_private.overrides ENABLE ROW LEVEL SECURITY;
+ALTER TABLE iw_caesar_private.results ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON ALL TABLES IN SCHEMA iw_caesar_private FROM PUBLIC,anon,authenticated;
+CREATE FUNCTION iw_caesar_private.enabled(c uuid,s uuid) RETURNS boolean LANGUAGE sql STABLE SET search_path='' AS $$ SELECT coalesce((SELECT enabled FROM iw_caesar_private.overrides WHERE student_id=s),(SELECT enabled FROM iw_caesar_private.access WHERE course_id=c),false) $$;
+CREATE FUNCTION iw_caesar_private.student() RETURNS public.iw_students LANGUAGE plpgsql SECURITY DEFINER SET search_path='' AS $$
+DECLARE s public.iw_students;BEGIN s:=iw_binary_private.student();IF NOT iw_caesar_private.enabled(s.course_id,s.id) THEN RAISE EXCEPTION 'LEVEL_LOCKED';END IF;RETURN s;END $$;
+CREATE FUNCTION iw_caesar_private.shift(t text,k int) RETURNS text LANGUAGE sql IMMUTABLE SET search_path='' AS $$ SELECT translate(upper(t),'ABCDEFGHIJKLMNOPQRSTUVWXYZ',substr('ABCDEFGHIJKLMNOPQRSTUVWXYZABCDEFGHIJKLMNOPQRSTUVWXYZ',1+mod(mod(k,26)+26,26),26)) $$;
+CREATE FUNCTION iw_caesar_private.question(seed int,n int,exam boolean) RETURNS jsonb LANGUAGE plpgsql IMMUTABLE SET search_path='' AS $$
+DECLARE w text;k int;mode text;shown text;ans text;prompt text;stage int;
+BEGIN
+ stage:=CASE WHEN exam THEN n/2 ELSE n/3 END;
+ k:=1+mod(seed+n*7,5);w:=(ARRAY['HALLO','GALLIER','SCHLOSS','GEHEIM','BRIEF','SCHATZ','NACHRICHT','BURGTOR','INFORMATIK','ZEBRA','WACHE','ARCHIV'])[1+mod(seed+n*5,12)];
+ IF stage=0 THEN mode:='encode';w:=substr('ABCDEFGHIJKLMNOPQRSTUVWXYZ',1+mod(seed+n*11,26),1);shown:=w;ans:=iw_caesar_private.shift(w,k);prompt:='Verschlüssele den Buchstaben.';
+ ELSIF stage=1 THEN mode:='encode';shown:=w;ans:=iw_caesar_private.shift(w,k);prompt:='Verschlüssele das Wort mit der Caesar-Scheibe.';
+ ELSIF stage=2 THEN mode:='decode';shown:=iw_caesar_private.shift(w,k);ans:=w;prompt:='Entschlüssle die geheime Nachricht.';
+ ELSIF stage=3 THEN mode:=CASE WHEN mod(n,2)=0 THEN 'encode' ELSE 'decode' END;w:=w||' IM TOR';shown:=CASE WHEN mode='encode' THEN w ELSE iw_caesar_private.shift(w,k) END;ans:=CASE WHEN mode='encode' THEN iw_caesar_private.shift(w,k) ELSE w END;prompt:=CASE WHEN mode='encode' THEN 'Verschlüssele die Geheimpost.' ELSE 'Lies die Geheimpost.' END;
+ ELSIF n=(CASE WHEN exam THEN 9 ELSE 14 END) THEN mode:='choice';shown:='Warum ist der Caesar-Code leicht zu knacken?';ans:='B';prompt:='Wähle die richtige Erklärung.';k:=NULL;
+ ELSE mode:='key';k:=1+mod(seed+n,4);shown:=iw_caesar_private.shift(w,k);ans:=k::text;prompt:='Finde den Schlüssel zwischen 1 und 4. Klartext: '||w;k:=NULL;
+ END IF;
+ RETURN jsonb_build_object('mode',mode,'shown',shown,'key',k,'prompt',prompt,'answer',ans);
+END $$;
+CREATE FUNCTION iw_caesar_private.info() RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path='' AS $$
+DECLARE s public.iw_students;r iw_caesar_private.results;BEGIN s:=iw_binary_private.student();SELECT * INTO r FROM iw_caesar_private.results WHERE student_id=s.id;
+ RETURN jsonb_build_object('level',4,'enabled',iw_caesar_private.enabled(s.course_id,s.id),'done',coalesce(r.exam=10,false),'progress',coalesce(r.task,0)+coalesce(r.exam,0),'total',25,'grade',r.grade,'points',CASE WHEN r.grade IS NOT NULL THEN r.points END,'waiting',CASE WHEN r.task=6 AND NOT r.practical1 THEN 1 WHEN r.task=12 AND NOT r.practical2 THEN 2 ELSE 0 END,'best',coalesce(r.best,0));END $$;
+CREATE FUNCTION iw_caesar_private.status() RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path='' AS $$
+DECLARE s public.iw_students;r iw_caesar_private.results;waiting int:=0;q jsonb;
+BEGIN s:=iw_caesar_private.student();INSERT INTO iw_caesar_private.results(student_id) VALUES(s.id) ON CONFLICT DO NOTHING;SELECT * INTO r FROM iw_caesar_private.results WHERE student_id=s.id;
+ IF r.task=6 AND NOT r.practical1 THEN waiting:=1;ELSIF r.task=12 AND NOT r.practical2 THEN waiting:=2;END IF;
+ IF waiting=0 THEN IF r.task<15 THEN q:=iw_caesar_private.question(r.seed,r.task,false)-'answer';ELSIF r.started AND r.exam<10 THEN q:=iw_caesar_private.question(r.seed+7919,r.exam,true)-'answer';END IF;END IF;
+ RETURN jsonb_build_object('task',r.task,'waiting',waiting,'started',r.started,'exam',r.exam,'grade',r.grade,'points',CASE WHEN r.grade IS NOT NULL THEN r.points END,'question',q,'best',r.best);
+END $$;
+CREATE FUNCTION iw_caesar_private.submit(n int,a text,e boolean) RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path='' AS $$
+DECLARE s public.iw_students;r iw_caesar_private.results;q jsonb;ok boolean;
+BEGIN s:=iw_caesar_private.student();IF n IS NULL OR e IS NULL OR a IS NULL OR length(a)>100 THEN RAISE EXCEPTION 'INVALID_ANSWER';END IF;
+ SELECT * INTO r FROM iw_caesar_private.results WHERE student_id=s.id FOR UPDATE;
+ IF NOT FOUND OR (r.task=6 AND NOT r.practical1) OR (r.task=12 AND NOT r.practical2) THEN RAISE EXCEPTION 'WAIT_FOR_CONTROL';END IF;
+ IF e THEN IF NOT r.started OR r.task<>15 OR r.exam>=10 OR r.exam<>n THEN RAISE EXCEPTION 'TASK_CHANGED';END IF;
+ ELSE IF r.task>=15 OR r.task<>n THEN RAISE EXCEPTION 'TASK_CHANGED';END IF;END IF;
+ q:=iw_caesar_private.question(r.seed+CASE WHEN e THEN 7919 ELSE 0 END,n,e);
+ ok:=upper(btrim(regexp_replace(a,'[[:space:]]+',' ','g')))=q->>'answer';
+ IF e THEN UPDATE iw_caesar_private.results SET exam=exam+1,points=points+CASE WHEN ok THEN 2 ELSE 0 END WHERE student_id=s.id;RETURN iw_caesar_private.status();
+ ELSE UPDATE iw_caesar_private.results SET task=task+CASE WHEN ok THEN 1 ELSE 0 END,errors=errors+CASE WHEN ok THEN 0 ELSE 1 END WHERE student_id=s.id;RETURN iw_caesar_private.status()||jsonb_build_object('correct',ok);END IF;
+END $$;
+CREATE FUNCTION iw_caesar_private.start() RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path='' AS $$
+DECLARE s public.iw_students;BEGIN s:=iw_caesar_private.student();UPDATE iw_caesar_private.results SET started=true WHERE student_id=s.id AND task=15 AND practical1 AND practical2;IF NOT FOUND THEN RAISE EXCEPTION 'NOT_READY';END IF;RETURN iw_caesar_private.status();END $$;
+CREATE FUNCTION iw_caesar_private.teacher(c uuid) RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path='' AS $$
+BEGIN PERFORM iw_binary_private.teacher_guard(c);
+ RETURN jsonb_build_object('enabled',coalesce((SELECT enabled FROM iw_caesar_private.access WHERE course_id=c),false),'students',coalesce((SELECT jsonb_agg(jsonb_build_object('id',s.id,'name',s.name,'override',o.enabled,'task',r.task,'practical1',r.practical1,'practical2',r.practical2,'exam',r.exam,'errors',r.errors,'points',CASE WHEN r.exam=10 THEN r.points END,'suggested',CASE WHEN r.exam=10 THEN iw_binary_private.grade(r.points) END,'grade',r.grade) ORDER BY s.name,s.id) FROM public.iw_students s LEFT JOIN iw_caesar_private.results r ON r.student_id=s.id LEFT JOIN iw_caesar_private.overrides o ON o.student_id=s.id WHERE s.course_id=c),'[]'::jsonb));END $$;
+CREATE FUNCTION iw_caesar_private.set_access(c uuid,v boolean) RETURNS void LANGUAGE plpgsql SECURITY DEFINER SET search_path='' AS $$ BEGIN PERFORM iw_binary_private.teacher_guard(c);IF v IS NULL THEN RAISE EXCEPTION 'INVALID';END IF;INSERT INTO iw_caesar_private.access VALUES(c,v) ON CONFLICT(course_id) DO UPDATE SET enabled=excluded.enabled;END $$;
+CREATE FUNCTION iw_caesar_private.set_override(p uuid,v boolean) RETURNS void LANGUAGE plpgsql SECURITY DEFINER SET search_path='' AS $$ BEGIN PERFORM iw_dashboard_private.target_guard(p);IF v IS NULL THEN DELETE FROM iw_caesar_private.overrides WHERE student_id=p;ELSE INSERT INTO iw_caesar_private.overrides VALUES(p,v) ON CONFLICT(student_id) DO UPDATE SET enabled=excluded.enabled;END IF;END $$;
+CREATE FUNCTION iw_caesar_private.control(p uuid,n int) RETURNS void LANGUAGE plpgsql SECURITY DEFINER SET search_path='' AS $$ BEGIN PERFORM iw_dashboard_private.target_guard(p);IF n=2 THEN UPDATE iw_caesar_private.results SET practical1=true WHERE student_id=p AND task>=6;ELSIF n=4 THEN UPDATE iw_caesar_private.results SET practical2=true WHERE student_id=p AND task>=12 AND practical1;ELSE RAISE EXCEPTION 'INVALID_STATION';END IF;IF NOT FOUND THEN RAISE EXCEPTION 'NOT_READY';END IF;END $$;
+CREATE FUNCTION iw_caesar_private.release(p uuid,g int) RETURNS void LANGUAGE plpgsql SECURITY DEFINER SET search_path='' AS $$ BEGIN PERFORM iw_dashboard_private.target_guard(p);IF g IS NOT NULL AND g NOT BETWEEN 1 AND 6 THEN RAISE EXCEPTION 'INVALID_GRADE';END IF;UPDATE iw_caesar_private.results SET grade=g WHERE student_id=p AND exam=10;IF NOT FOUND THEN RAISE EXCEPTION 'NOT_READY';END IF;END $$;
+CREATE FUNCTION iw_caesar_private.train() RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path='' AS $$
+DECLARE s public.iw_students;r iw_caesar_private.results;BEGIN s:=iw_caesar_private.student();INSERT INTO iw_caesar_private.results(student_id) VALUES(s.id) ON CONFLICT DO NOTHING;SELECT * INTO r FROM iw_caesar_private.results WHERE student_id=s.id;RETURN (iw_caesar_private.question(r.seed+1000+r.train_seq/15,mod(r.train_seq,15),false)-'answer')||jsonb_build_object('seq',r.train_seq,'streak',r.streak,'best',r.best);END $$;
+CREATE FUNCTION iw_caesar_private.train_answer(n int,a text) RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path='' AS $$
+DECLARE s public.iw_students;r iw_caesar_private.results;q jsonb;ok boolean;BEGIN s:=iw_caesar_private.student();SELECT * INTO r FROM iw_caesar_private.results WHERE student_id=s.id FOR UPDATE;IF NOT FOUND OR n IS DISTINCT FROM r.train_seq OR a IS NULL OR length(a)>100 THEN RAISE EXCEPTION 'TASK_CHANGED';END IF;q:=iw_caesar_private.question(r.seed+1000+r.train_seq/15,mod(r.train_seq,15),false);ok:=upper(btrim(regexp_replace(a,'[[:space:]]+',' ','g')))=q->>'answer';UPDATE iw_caesar_private.results SET train_seq=train_seq+1,streak=CASE WHEN ok THEN streak+1 ELSE 0 END,best=greatest(best,CASE WHEN ok THEN streak+1 ELSE 0 END) WHERE student_id=s.id;RETURN iw_caesar_private.train()||jsonb_build_object('correct',ok,'solution',q->>'answer');END $$;
+REVOKE EXECUTE ON ALL FUNCTIONS IN SCHEMA iw_caesar_private FROM PUBLIC,anon,authenticated;
+GRANT EXECUTE ON FUNCTION iw_caesar_private.info() TO authenticated;
+CREATE FUNCTION public.iw_caesar_info() RETURNS jsonb LANGUAGE sql SECURITY INVOKER SET search_path='' AS $$ SELECT iw_caesar_private.info() $$;
+REVOKE ALL ON FUNCTION public.iw_caesar_info() FROM PUBLIC,anon,authenticated;
+GRANT EXECUTE ON FUNCTION public.iw_caesar_info() TO authenticated;
+GRANT EXECUTE ON FUNCTION iw_caesar_private.status() TO authenticated;
+CREATE FUNCTION public.iw_caesar_status() RETURNS jsonb LANGUAGE sql SECURITY INVOKER SET search_path='' AS $$ SELECT iw_caesar_private.status() $$;
+REVOKE ALL ON FUNCTION public.iw_caesar_status() FROM PUBLIC,anon,authenticated;
+GRANT EXECUTE ON FUNCTION public.iw_caesar_status() TO authenticated;
+GRANT EXECUTE ON FUNCTION iw_caesar_private.submit(int,text,boolean) TO authenticated;
+CREATE FUNCTION public.iw_caesar_submit(p_task int,p_answer text,p_exam boolean) RETURNS jsonb LANGUAGE sql SECURITY INVOKER SET search_path='' AS $$ SELECT iw_caesar_private.submit(p_task,p_answer,p_exam) $$;
+REVOKE ALL ON FUNCTION public.iw_caesar_submit(int,text,boolean) FROM PUBLIC,anon,authenticated;
+GRANT EXECUTE ON FUNCTION public.iw_caesar_submit(int,text,boolean) TO authenticated;
+GRANT EXECUTE ON FUNCTION iw_caesar_private.start() TO authenticated;
+CREATE FUNCTION public.iw_caesar_start() RETURNS jsonb LANGUAGE sql SECURITY INVOKER SET search_path='' AS $$ SELECT iw_caesar_private.start() $$;
+REVOKE ALL ON FUNCTION public.iw_caesar_start() FROM PUBLIC,anon,authenticated;
+GRANT EXECUTE ON FUNCTION public.iw_caesar_start() TO authenticated;
+GRANT EXECUTE ON FUNCTION iw_caesar_private.teacher(uuid) TO authenticated;
+CREATE FUNCTION public.iw_caesar_teacher(p_course uuid) RETURNS jsonb LANGUAGE sql SECURITY INVOKER SET search_path='' AS $$ SELECT iw_caesar_private.teacher(p_course) $$;
+REVOKE ALL ON FUNCTION public.iw_caesar_teacher(uuid) FROM PUBLIC,anon,authenticated;
+GRANT EXECUTE ON FUNCTION public.iw_caesar_teacher(uuid) TO authenticated;
+GRANT EXECUTE ON FUNCTION iw_caesar_private.set_access(uuid,boolean) TO authenticated;
+CREATE FUNCTION public.iw_caesar_set_access(p_course uuid,p_enabled boolean) RETURNS void LANGUAGE sql SECURITY INVOKER SET search_path='' AS $$ SELECT iw_caesar_private.set_access(p_course,p_enabled) $$;
+REVOKE ALL ON FUNCTION public.iw_caesar_set_access(uuid,boolean) FROM PUBLIC,anon,authenticated;
+GRANT EXECUTE ON FUNCTION public.iw_caesar_set_access(uuid,boolean) TO authenticated;
+GRANT EXECUTE ON FUNCTION iw_caesar_private.set_override(uuid,boolean) TO authenticated;
+CREATE FUNCTION public.iw_caesar_set_override(p_student uuid,p_enabled boolean) RETURNS void LANGUAGE sql SECURITY INVOKER SET search_path='' AS $$ SELECT iw_caesar_private.set_override(p_student,p_enabled) $$;
+REVOKE ALL ON FUNCTION public.iw_caesar_set_override(uuid,boolean) FROM PUBLIC,anon,authenticated;
+GRANT EXECUTE ON FUNCTION public.iw_caesar_set_override(uuid,boolean) TO authenticated;
+GRANT EXECUTE ON FUNCTION iw_caesar_private.control(uuid,int) TO authenticated;
+CREATE FUNCTION public.iw_caesar_control(p_student uuid,p_station int) RETURNS void LANGUAGE sql SECURITY INVOKER SET search_path='' AS $$ SELECT iw_caesar_private.control(p_student,p_station) $$;
+REVOKE ALL ON FUNCTION public.iw_caesar_control(uuid,int) FROM PUBLIC,anon,authenticated;
+GRANT EXECUTE ON FUNCTION public.iw_caesar_control(uuid,int) TO authenticated;
+GRANT EXECUTE ON FUNCTION iw_caesar_private.release(uuid,int) TO authenticated;
+CREATE FUNCTION public.iw_caesar_release(p_student uuid,p_grade int) RETURNS void LANGUAGE sql SECURITY INVOKER SET search_path='' AS $$ SELECT iw_caesar_private.release(p_student,p_grade) $$;
+REVOKE ALL ON FUNCTION public.iw_caesar_release(uuid,int) FROM PUBLIC,anon,authenticated;
+GRANT EXECUTE ON FUNCTION public.iw_caesar_release(uuid,int) TO authenticated;
+GRANT EXECUTE ON FUNCTION iw_caesar_private.train() TO authenticated;
+CREATE FUNCTION public.iw_caesar_train() RETURNS jsonb LANGUAGE sql SECURITY INVOKER SET search_path='' AS $$ SELECT iw_caesar_private.train() $$;
+REVOKE ALL ON FUNCTION public.iw_caesar_train() FROM PUBLIC,anon,authenticated;
+GRANT EXECUTE ON FUNCTION public.iw_caesar_train() TO authenticated;
+GRANT EXECUTE ON FUNCTION iw_caesar_private.train_answer(int,text) TO authenticated;
+CREATE FUNCTION public.iw_caesar_train_answer(p_seq int,p_answer text) RETURNS jsonb LANGUAGE sql SECURITY INVOKER SET search_path='' AS $$ SELECT iw_caesar_private.train_answer(p_seq,p_answer) $$;
+REVOKE ALL ON FUNCTION public.iw_caesar_train_answer(int,text) FROM PUBLIC,anon,authenticated;
+GRANT EXECUTE ON FUNCTION public.iw_caesar_train_answer(int,text) TO authenticated;
+COMMIT;
