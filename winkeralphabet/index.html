@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#ecf3f5"><meta name="description" content="EKGHo InformatikWerkstatt: Winkeralphabet lernen, codieren und entschlüsseln."><title>Mission Winkeralphabet · InformatikWerkstatt</title><link rel="icon" href="assets/ekgho-logo.png"><link rel="stylesheet" href="styles.css?v=171"></head>
+<body>
+<header class="bar"><div class="container top"><div class="brand" id="brand"><img src="assets/ekgho-logo.png" alt="EKGHo" width="34" height="42"><span><b>InformatikWerkstatt</b><small>EKGHo · Klasse 5</small></span></div><div class="top-right"><a class="ghost tiny" id="allLevelsLink" href="../" aria-label="Zur Levelübersicht">← Alle Level</a><span id="topName" class="small"></span><span class="game-stars" id="headerStars" hidden>★ 0 / 100</span><span id="cloudStatus" class="pill secondary-pill">Startbereit</span><button id="helpBtn" class="ghost tiny" aria-label="Hilfe anzeigen" title="Hilfe">? Hilfe</button><button id="logoutBtn" class="ghost tiny" hidden>Verlassen</button></div></div></header>
+<main class="container">
+<section id="welcome" class="welcome card harbor-hero">
+  <div class="hero-story">
+    <div class="story-badge">🚢 Matrose Mats braucht Hilfe!</div>
+    <h1><small>Mission</small><span>Winkeralphabet</span></h1>
+    <p class="lead"><strong>Matrose Mats braucht dich!</strong><br>Das Funkgerät ist kaputt. Hilf Mats, seine Nachricht mit zwei Flaggen zum Hafen zu senden.</p>
+    <div class="welcome-highlights"><span>⚓ 6 Missionen</span><span>★ 100 Punkte</span><span>🏆 Bonusspiel</span></div>
+    <div class="mats-card">
+      <img class="mats-avatar" src="assets/mats.svg" alt="Matrose Mats mit Flagge">
+      <div class="mats-text">Matrose Mats</div>
+    </div>
+    <div class="mission-preview card">
+      <div class="preview-title">Deine Missionen</div>
+      <div class="preview-grid">
+        <div class="preview-mission"><span>1</span><i aria-hidden="true">🔍</i><b>Rätsel lösen</b></div>
+        <div class="preview-mission"><span>2</span><i aria-hidden="true">💡</i><b>Codieren verstehen</b></div>
+        <div class="preview-mission"><span>3</span><i aria-hidden="true">🚩</i><b>Flaggen stellen</b></div>
+        <div class="preview-mission"><span>4</span><i aria-hidden="true">✉️</i><b>Wörter senden</b></div>
+        <div class="preview-mission"><span>5</span><i aria-hidden="true">🤝</i><b>Partnerauftrag</b></div>
+        <div class="preview-mission"><span>6</span><i aria-hidden="true">🔓</i><b>Code knacken</b></div>
+      </div>
+    </div>
+  </div>
+  <div class="entry harbor-entry">
+    <div class="tabs"><button id="studentTab" class="tab selected" type="button">Ich bin Schüler/in</button><button id="teacherTab" class="tab" type="button">Lehrkraft</button></div>
+    <form id="studentLogin"><label for="studentName">Dein Vorname oder Klassenkürzel</label><input id="studentName" autocomplete="off" required minlength="1" maxlength="40" placeholder="z. B. Mia"><label for="courseCode">Dein Kurscode</label><input id="courseCode" autocomplete="off" required minlength="4" maxlength="12" placeholder="Kurscode von deiner Lehrkraft" autocapitalize="characters"><button class="primary wide game-start" type="submit">▶ Mission starten!</button><p class="hint" id="studentLoginInfo">Dein Fortschritt wird gespeichert. Du benötigst kein eigenes Konto.</p><p class="hint">Deine Lehrkraft sieht deine Lernpunkte, Antworten, Fehler und Klicks auf Aufgaben – keine anderen Webseiten.</p></form>
+    <form id="teacherLogin" hidden><label for="teacherEmail">Lehrkräfte-E-Mail</label><input type="email" id="teacherEmail" autocomplete="email" placeholder="dienstliche@adresse.de"><label for="teacherPassword">Passwort</label><input type="password" id="teacherPassword" autocomplete="current-password" placeholder="Passwort"><button class="primary wide" type="submit">Lehrkräftebereich öffnen</button><p class="hint">Gleicher Lehrkräfte-Zugang wie in der TechnikWerkstatt. Für den Kurs benötigst du deinen bestehenden TechnikWerkstatt-Lehrkräftezugang.</p></form>
+    <p id="loginError" class="error-text" role="alert"></p>
+  </div>
+  <aside class="alphabet-panel welcome-alphabet card"><div class="alphabet-head"><h2>🚩 Das Winkeralphabet</h2><p class="muted">Deine Zeichentafel von A bis Z.</p></div><div id="welcomeAlphabet"></div></aside>
+</section>
+<section id="studentArea" hidden>
+  <div class="story-banner card">
+    <img class="story-mats" src="assets/mats.svg" alt=""><div class="story-left"><div class="section-label">🚢 HAFENMISSION</div><h1 id="studentTitle">Matrose Mats sendet eine wichtige Nachricht</h1><p class="muted">Sechs Missionen · ca. 45–60 Minuten · alle Zeichen siehst du rechts im Winkeralphabet.</p></div>
+    <div class="total-points"><strong id="points">0</strong><span>von 100 Punkten</span></div>
+  </div>
+  <div class="progress-card"><div class="progress-row"><strong id="progressText">0 von 6 Missionen</strong><span id="saveText" aria-live="polite">Gespeichert</span></div><div class="progress-track"><div id="progressFill"></div></div></div>
+  <nav id="missionNav" class="mission-nav" aria-label="Missionen"></nav>
+  <div class="student-stage">
+    <section class="student-main-column">
+      <section id="missionMain" class="card mission-view" aria-live="polite"></section>
+      <div id="missionToast" class="mission-toast" role="status" aria-live="polite" hidden></div>
+      <div class="bottom-row"><button class="ghost" id="overviewBtn">← Übersicht</button><button id="bonusBtn" class="primary bonus-btn" hidden>🏆 Bonusspiel</button><button id="nextBtn" class="primary">Nächste Mission →</button></div>
+    </section>
+    <aside class="alphabet-panel card">
+      <div class="alphabet-head"><div><div class="section-label">🚩 IMMER SICHTBAR</div><h2>Das Winkeralphabet</h2></div><p class="muted">Vergleiche die Flaggen direkt mit deiner Aufgabe.</p></div>
+      <div id="alphabetDock"></div>
+    </aside>
+  </div>
+</section>
+<section id="teacherArea" hidden><div class="course-head"><div><div class="section-label">Lehrkräftebereich</div><h1>Winkeralphabet · Auswertung</h1><p class="muted">Lernstände, Punkte, Hilfenutzung und manuelle Bewertung</p></div><button id="refreshTeacher" class="ghost">↻ Aktualisieren</button></div><div id="teacherError" class="error-text"></div><div class="teacher-controls"><label>Kurs <select id="teacherCourse"></select></label><button id="createCourse" class="primary">+ Kurs anlegen</button><button id="exportCsv" class="ghost">↓ Kurs-CSV</button><button id="exportErrors" class="ghost">↓ Fehler-CSV</button><button id="exportClicks" class="ghost">↓ Klick-CSV</button></div><div id="courseInfo" class="course-info"></div><div id="teacherSummary" class="stat-grid"></div><details id="classDiagnostics" class="card" style="padding:12px 16px;margin:10px 0"><summary><strong>Fehler und Klicks im gesamten Kurs</strong></summary><div id="classDiagnosticsBody" class="teacher-data"></div></details><div class="card table-wrap"><table><thead><tr><th>Schüler/in</th><th>Missionen</th><th>Auto-Punkte</th><th>Versuche</th><th>Fehler</th><th>Aufgabenklicks</th><th>Bonus-Bestwert</th><th>Hilfen</th><th>aktiv ca.</th><th>Unterbrechungen*</th><th>Praxis (0–20)</th><th>Bewertung</th></tr></thead><tbody id="studentRows"></tbody></table></div><div id="studentDetail" class="card" hidden></div></section>
+</main>
+<dialog id="modal"><div class="dialog-head"><h2 id="modalTitle">Winkeralphabet</h2><button class="ghost tiny" id="closeModal">Schließen ✕</button></div><div id="modalBody"></div></dialog>
+<footer class="container footer">Erich-Kästner-Gesamtschule · InformatikWerkstatt · Lernmodul Winkeralphabet · V2.0 <span id="runtimeBadge"></span></footer>
+<script src="config.js"></script><script type="module" src="app.js?v=201"></script></body></html>

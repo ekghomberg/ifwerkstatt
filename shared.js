@@ -1,0 +1,2 @@
+export async function connect(){const c=window.IW_CONFIG||{};if(!c.supabaseUrl||!c.supabasePublishableKey)throw Error('Cloud-Konfiguration fehlt.');const {createClient}=await import('https://esm.sh/@supabase/supabase-js@2.90.1');return createClient(c.supabaseUrl,c.supabasePublishableKey,{auth:{persistSession:true,autoRefreshToken:true}})}
+export async function rpc(db,name,args={}){const {data,error}=await db.rpc(name,args);if(error)throw Error(error.message);return data}
