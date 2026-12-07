@@ -57,3 +57,18 @@
  #mission h2{font-size:19px}.signal{padding:7px 9px;margin:5px 0}
 }
 @media (max-width:650px){.collapsible>summary.side-title{padding:10px 12px}}
+
+/* 5.2: one mission strip, permanently visible reference, compact radio workspace. */
+.best-header{font-size:13px;font-weight:700;color:#ffe4a0;white-space:nowrap}
+.extras{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0;align-items:start}.extras .rules{margin:0}.extras .records{margin:0}
+.alphabet{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin:5px 0 0}
+.alphabet-cell{display:flex;align-items:center;gap:5px;min-width:0;background:#f0f6f2;border:1px solid #d5e4d9;border-radius:5px;padding:4px 5px;min-height:25px}
+.alphabet-cell b{font-size:14px;min-width:11px;color:#213e53}
+.alphabet .morse-marks{display:flex;align-items:center;gap:2px;white-space:nowrap;padding:0;background:none;min-width:0}
+.morse-marks i{display:block;background:#213e53;height:4px;border-radius:3px;flex-shrink:0}.morse-marks .dot{width:4px}.morse-marks .dash{width:9px}
+@media(min-width:651px){.layout{grid-template-columns:minmax(0,3fr) minmax(320px,2fr)}.hero{grid-template-columns:minmax(0,.62fr) minmax(0,1.38fr)}}
+@media(min-width:900px){.alphabet{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(min-width:651px) and (max-width:899px){.layout{grid-template-columns:minmax(0,1.3fr) minmax(270px,1fr)}.alphabet{grid-template-columns:repeat(3,minmax(0,1fr))}.alphabet-cell{padding:3px 4px}}
+@media(min-width:651px) and (max-height:900px){.hero-art{height:94px}.hero h1{font-size:30px}.hero-copy .eyebrow{display:none}.hero-text{font-size:12px}.journey{padding:5px 9px 6px}.step-mark{width:22px;height:22px}#nav:before{top:10px}.task-body{padding:9px 12px}.alphabet-cell{min-height:24px;padding:3px 5px}.side-body{padding:7px 8px}.side-title{font-size:15px}.best-header{font-size:12px}}
+@media(min-width:651px) and (max-height:680px){.hero-art{height:75px}.hero h1{font-size:26px}.hero-copy{padding:3px 7px 3px 0}.hero-text{margin-top:3px}.alphabet-cell{min-height:23px;padding:2px 4px}.alphabet{gap:3px}}
+@media(max-width:650px){.extras{grid-template-columns:1fr}.alphabet{grid-template-columns:repeat(3,minmax(0,1fr))}.best-header{font-size:11px}.alphabet-cell{min-height:28px}}
