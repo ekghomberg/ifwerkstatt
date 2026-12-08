@@ -1,0 +1,29 @@
+import {connect,rpc} from '../shared.js?v=310';
+const $=id=>document.getElementById(id),params=new URLSearchParams(location.search),mode=params.get('mode')||'invite',base=new URL('./',location.href);
+base.search='';base.hash='';const status=t=>$('status').textContent=t;
+const initialHash=new URLSearchParams(location.hash.slice(1));let token=initialHash.get('invite')||'',db=null,existing=false,session=null,recovery=false,busy=false;
+if(/^[a-f0-9]{64}$/.test(token)){try{sessionStorage.setItem('iw_staff_invite',token)}catch{}history.replaceState(null,'',location.pathname+location.search)}else if(mode==='invite'){try{token=sessionStorage.getItem('iw_staff_invite')||''}catch{}}
+const redirect=m=>new URL('?mode='+m,base).href;
+function fields({name=false,email=false,password=false}={}){for(const [field,input,on] of [['nameField','name',name],['initialField','initials',name],['emailField','email',email],['passwordField','password',password]]){$(field).hidden=!on;$(input).required=on}}
+function render(){ $('switch').hidden=true;$('existing').hidden=true;$('form').hidden=false;
+if(mode==='forgot'){$('heading').textContent='Passwort vergessen';$('intro').textContent='Gib deine schulische E-Mail-Adresse ein. Du erhältst einen Link zur Passwortvergabe, wenn ein Konto existiert.';fields({email:true});$('submit').textContent='Link anfordern';return}
+if(mode==='reset'){$('heading').textContent='Neues Passwort';$('intro').textContent='Mindestens 12 Zeichen. Verwende ein eigenes, sicheres Passwort.';fields({password:true});$('submit').textContent='Passwort speichern';$('form').hidden=!recovery;if(!recovery)status('Öffne den gültigen Link aus deiner Passwort-Reset-E-Mail.');return}
+$('heading').textContent='Einladung zur InformatikWerkstatt';
+if(!/^[a-f0-9]{64}$/.test(token)){$('form').hidden=true;status('Bitte öffne deinen persönlichen Einladungslink erneut.');return}
+if(session?.user?.is_anonymous){$('form').hidden=true;$('intro').textContent='Hier ist noch ein Schülerkonto angemeldet. Öffne den Einladungslink in einem separaten Browserprofil, damit der Schülerzugang erhalten bleibt.';return}
+if(session?.user){$('intro').textContent='Du bist mit '+(session.user.email||'deinem Konto')+' angemeldet. Gib Namen und Kürzel ein, um die Einladung einzulösen.';fields({name:true});$('submit').textContent='Einladung annehmen';$('switch').hidden=false;return}
+$('intro').textContent=existing?'Melde dich mit deinem bestehenden Konto an. Anschließend löst du die Einladung ein.':'Vergib dein eigenes Passwort (mindestens 12 Zeichen). Bestätige gegebenenfalls deine schulische E-Mail-Adresse.';fields({name:true,email:true,password:true});$('password').autocomplete=existing?'current-password':'new-password';$('submit').textContent=existing?'Anmelden und Einladung annehmen':'Konto erstellen';$('existing').hidden=false;$('existing').textContent=existing?'Neues Konto erstellen':'Ich habe bereits ein Konto';
+}
+$('existing').onclick=()=>{existing=!existing;render()};
+$('switch').onclick=async()=>{if(!session?.user?.is_anonymous&&confirm('Aktuelles Lehrkräftekonto in diesem Browser abmelden?')){await db.auth.signOut({scope:'local'});session=null;render()}};
+async function accept(){const p=await rpc(db,'iw_staff_accept',{p_token:token,p_name:$('name').value.trim(),p_initials:$('initials').value.trim().toUpperCase()});if(!p?.id)throw Error('Einladung konnte nicht eingelöst werden.');try{sessionStorage.removeItem('iw_staff_invite')}catch{}location.replace('../')}
+$('form').onsubmit=async e=>{e.preventDefault();if(busy)return;busy=true;$('submit').disabled=true;status('');try{
+const email=$('email').value.trim().toLowerCase(),password=$('password').value;
+if(mode==='forgot'){if(!email.endsWith('@ekgho.de'))throw Error('Bitte verwende deine schulische E-Mail-Adresse.');const r=await db.auth.resetPasswordForEmail(email,{redirectTo:redirect('reset')});if(r.error)throw r.error;status('Wenn ein Konto zu dieser Adresse existiert, wurde ein Link versendet.');return}
+if(mode==='reset'){if(!recovery||password.length<12)throw Error('Gültiger Wiederherstellungslink und mindestens 12 Zeichen erforderlich.');const r=await db.auth.updateUser({password});if(r.error)throw r.error;$('password').value='';location.replace('../');return}
+if(session?.user){await accept();return}
+if(!email.endsWith('@ekgho.de'))throw Error('Bitte verwende deine schulische E-Mail-Adresse.');
+if(existing){const r=await db.auth.signInWithPassword({email,password});if(r.error)throw r.error;session=r.data.session;await accept()}
+else{if(password.length<12)throw Error('Mindestens 12 Zeichen.');const r=await db.auth.signUp({email,password,options:{emailRedirectTo:redirect('invite')}});if(r.error)throw r.error;$('password').value='';session=r.data.session;if(session)await accept();else status('Bestätige die E-Mail. Öffne danach bei Bedarf deinen ursprünglichen Einladungslink erneut und melde dich mit deinem Passwort an.')}
+}catch(e){const errors={IW_INVITE_INVALID:'Einladung abgelaufen, bereits benutzt, widerrufen oder falsche E-Mail-Adresse.',IW_STAFF_EXISTS:'Dieses Konto wurde bereits freigeschaltet. Bitte normal anmelden.',IW_CONFIRM_EMAIL:'Bitte bestätige zuerst deine E-Mail-Adresse.',IW_BAD_PROFILE:'Bitte Namen und gültiges Kürzel eingeben.'};status(errors[e.message]||e.message);if(session)render()}finally{busy=false;$('submit').disabled=false}};
+try{db=await connect();db.auth.onAuthStateChange((event,s)=>{if(event==='PASSWORD_RECOVERY'){recovery=true;session=s;if(mode==='reset'){status('');render()}}});const r=await db.auth.getSession();session=r.data.session;render();if(mode==='reset'&&!recovery&&initialHash.get('type')==='recovery')status('Der Wiederherstellungslink konnte noch nicht bestätigt werden. Bitte verwende den aktuellen Link aus der E-Mail.')}catch(e){$('form').hidden=true;status(e.message)}
