@@ -1,0 +1,15 @@
+BEGIN;
+CREATE OR REPLACE FUNCTION iw_metrics_private.teacher(c uuid)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+BEGIN PERFORM iw_binary_private.teacher_guard(c);
+RETURN coalesce((SELECT jsonb_agg(jsonb_build_object('id',s.id,'l1',jsonb_build_object('attempts',iw_metrics_private.total(s.state->'attempts'),'errors',iw_metrics_private.num(s.state->'errorCount'),'assessment_errors',CASE WHEN iw_metrics_private.num(s.state->'errorCount') IS NOT NULL AND coalesce(iw_metrics_private.num(s.state#>'{bonus,total}'),0)>=coalesce(iw_metrics_private.num(s.state#>'{bonus,correct}'),0) THEN greatest(0,iw_metrics_private.num(s.state->'errorCount')-coalesce(iw_metrics_private.num(s.state#>'{bonus,total}'),0)+coalesce(iw_metrics_private.num(s.state#>'{bonus,correct}'),0)) END,'assessment_seconds',iw_metrics_private.num(s.state->'assessmentSeconds'),'full_time',s.state->'assessmentTimeFull'='true'::jsonb,'hints',iw_metrics_private.total(s.state->'hints'),'clicks',iw_metrics_private.total(s.state->'clicks'),'seconds',iw_metrics_private.num(s.state->'activeSeconds'),'possible', 5*((CASE WHEN s.state#>>'{m2,q1}' IS NOT NULL THEN 1 ELSE 0 END)+(CASE WHEN s.state#>>'{m2,q2}' IS NOT NULL THEN 1 ELSE 0 END)+(CASE WHEN s.state#>>'{m2,q3}' IS NOT NULL THEN 1 ELSE 0 END)+(SELECT count(*) FROM jsonb_each(CASE WHEN jsonb_typeof(s.state#>'{m3,submitted}')='object' THEN s.state#>'{m3,submitted}' ELSE '{}'::jsonb END)))+10*(SELECT count(*) FROM jsonb_each(CASE WHEN jsonb_typeof(s.state#>'{m4,submitted}')='object' THEN s.state#>'{m4,submitted}' ELSE '{}'::jsonb END))+10*(CASE WHEN s.state#>>'{m6,answers,w1}' IS NOT NULL THEN 1 ELSE 0 END)+10*(CASE WHEN s.state#>>'{m6,answers,w2}' IS NOT NULL THEN 1 ELSE 0 END)+15*(CASE WHEN s.state#>>'{m6,answers,w3}' IS NOT NULL THEN 1 ELSE 0 END)),
+'l2',jsonb_build_object('actions',m.task_no+m.errors,'errors',m.errors,'hints',m.hints,'possible',CASE WHEN m.student_id IS NOT NULL THEN (SELECT coalesce(sum(iw_levels_private.morse_weight(i)),0) FROM generate_series(0,least(23,m.task_no-1+CASE WHEN m.attempts>0 THEN 1 ELSE 0 END)) i) END,'extra_errors',greatest(0,m.errors-m.task_no-CASE WHEN m.attempts>0 THEN 1 ELSE 0 END),'seconds',t2.seconds,'full_time',t2.from_start),
+'l3',jsonb_build_object('actions',b.task+b.errors+b.check_task,'errors',b.errors,'exam_points',b.check_points,'exam',b.check_task,'seconds',t3.seconds,'full_time',t3.from_start),
+'l4',jsonb_build_object('actions',a.task+a.errors+a.exam,'errors',a.errors,'exam_points',a.points,'exam',a.exam,'seconds',t4.seconds,'full_time',t4.from_start)) ORDER BY s.id) FROM public.iw_students s LEFT JOIN iw_levels_private.morse_results m ON m.student_id=s.id LEFT JOIN iw_binary_private.results b ON b.student_id=s.id LEFT JOIN iw_caesar_private.results a ON a.student_id=s.id LEFT JOIN iw_metrics_private.activity t2 ON t2.student_id=s.id AND t2.level=2 LEFT JOIN iw_metrics_private.activity t3 ON t3.student_id=s.id AND t3.level=3 LEFT JOIN iw_metrics_private.activity t4 ON t4.student_id=s.id AND t4.level=4 WHERE s.course_id=c),'[]'::jsonb);
+END $function$
+;
+COMMIT;
