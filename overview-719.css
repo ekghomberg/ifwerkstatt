@@ -1,0 +1,69 @@
+/* Teacher overview inspired by the TechnikWerkstatt's grouped mission segments. */
+#teacher .teacher-live{position:relative;z-index:20;overflow:visible}
+#teacher .teacher-materials{z-index:30}
+#teacher .teacher-materials>div{z-index:40}
+#view-overview .matrix-tools{gap:7px;align-items:center;margin:3px 0}
+#view-overview .iw-overview-title{display:flex;align-items:baseline;gap:9px;flex-wrap:wrap}
+#view-overview .iw-overview-title h2{margin:0;font-size:17px}
+#overviewKpi{font-size:12px;color:#526962;font-weight:650}
+#teacher #overviewSort{font-size:12px;min-height:28px;padding:3px 7px;max-width:145px}
+#view-overview .matrix-density{align-items:center;gap:5px}
+#view-overview .matrix-density label{font-size:11px;color:#526962}
+#teacher .matrix-density button{min-height:28px;padding:4px 8px;font-size:12px}
+.iw-legend{display:flex;gap:6px 14px;align-items:center;flex-wrap:wrap;color:#526962;font-size:11px;margin:3px 0 7px}
+.iw-legend>span{display:flex;align-items:center;gap:4px}
+.legend-swatch{display:inline-block;width:11px;height:11px;border:1px solid #bac9c0;border-radius:3px;background:#f0f3f1}
+.legend-swatch.done{background:#d9eedc;border-color:#94bf9d}
+.legend-swatch.working{background:#fff0c8;border-color:#dfc37a}
+.legend-swatch.waiting{background:#ffe5cb;border-color:#c9873c}
+.legend-instruction{margin-left:auto}
+#view-overview .iw-segment-table{width:100%;min-width:800px;table-layout:fixed}
+#view-overview .iw-segment-table col.matrix-name{width:14%}
+#view-overview .iw-segment-table col.iw-progress-col{width:11%}
+#view-overview .iw-segment-table col.iw-levels-col{width:54%}
+#view-overview .iw-segment-table col.iw-attempts-col{width:10%}
+#view-overview .iw-segment-table col.matrix-total{width:11%}
+#view-overview .iw-segment-table th{background:#e8f0eb;color:#345a49;font-size:12px;padding:6px 7px}
+#view-overview .iw-segment-table th.total-head{background:#dbece2}
+#view-overview .iw-segment-table td{height:40px;padding:3px 6px;font-size:13px;border-right:0;border-bottom:1px solid #e1e9e3}
+#view-overview .iw-segment-table tbody tr:nth-child(even){background:#f8faf8}
+#view-overview .iw-segment-table tbody tr:hover{background:#edf5ef}
+#view-overview .iw-segment-table td:first-child{font-weight:750}
+.iw-level-segments,.iw-level-head{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+.iw-level-head span{text-align:center;white-space:nowrap;font-size:11px}
+.iw-level-segments>div{min-width:0}
+#teacher .iw-level-segments .matrix-cell{min-height:34px;padding:3px 4px;display:grid;grid-template-columns:auto 1fr;gap:1px 3px;justify-content:center;align-content:center;border-radius:5px;color:#805c10;background:#fff0c8;border:1px solid #dfc37a}
+#teacher .iw-level-segments .matrix-cell.done{background:#d9eedc;border-color:#94bf9d;color:#205d38}
+#teacher .iw-level-segments .matrix-cell.waiting{background:#ffe5cb;border-color:#c9873c;color:#81450e}
+#teacher .iw-level-segments .matrix-cell:focus-visible,#teacher .iw-level-segments .matrix-cell:hover{outline:2px solid #226c55;outline-offset:-1px}
+.iw-level-segments .matrix-status{grid-column:1;align-self:start;font-size:12px;line-height:1.3}
+.iw-level-segments .matrix-primary{display:flex;flex-wrap:wrap;justify-content:center;gap:2px;grid-column:2}
+.iw-level-segments .matrix-note{font-size:13px;padding:0 2px;background:transparent;color:inherit}
+.iw-level-segments .matrix-points{display:block;width:100%;text-align:center;font-size:10px;overflow-wrap:anywhere;white-space:normal;color:inherit;font-weight:500}
+.iw-level-segments .matrix-no-note{font-size:11px;color:inherit}
+.iw-level-segments .matrix-meta,.iw-level-segments .matrix-extra{display:none}
+.matrix-extended .iw-level-segments .matrix-meta,.matrix-extended .iw-level-segments .matrix-extra{grid-column:1/-1;display:flex;justify-content:center;padding:0;margin:1px 0 0;white-space:normal;gap:2px 4px;font-size:10px;color:inherit}
+.iw-empty-segment{display:flex;align-items:center;justify-content:center;min-height:34px;background:#f0f3f1;border:1px solid #dce5df;border-radius:5px;color:#87968a}
+.iw-progress{display:flex;flex-direction:column;gap:3px;max-width:110px}
+.iw-progress strong{font-size:12px;color:#355a49}
+.iw-progress progress{width:100%;height:7px;accent-color:#27855b}
+#view-overview .iw-attempts{text-align:center;font-weight:700;font-variant-numeric:tabular-nums;color:#345a49}
+#view-overview .matrix-total-content{gap:3px}
+#view-overview .matrix-total-content .total-grade{background:#dbece2;color:#205c36;font-size:16px}
+#view-overview .matrix-total-content.provisional .total-grade{background:#e5edf8;color:#315d85}
+@media(min-width:1200px){#view-overview .iw-segment-table col.matrix-name{width:16%}#view-overview .iw-segment-table col.iw-levels-col{width:52%}}
+@media(max-width:850px){.iw-legend{gap:4px 9px}.legend-instruction{margin-left:0}#view-overview .iw-segment-table{min-width:800px}}
+
+/* 7.1.9: restore 7.1.7 vertical density; compact the horizontal layout only. */
+#teacher #view-overview{width:100%;max-width:1160px;align-self:flex-start}
+#view-overview .table-scroll{width:100%;max-width:1160px}
+#view-overview .iw-segment-table{width:100%;min-width:900px;max-width:1160px;table-layout:fixed}
+#view-overview .iw-segment-table col.matrix-name{width:13%}
+#view-overview .iw-segment-table col.iw-progress-col{width:9%}
+#view-overview .iw-segment-table col.iw-levels-col{width:59%}
+#view-overview .iw-segment-table col.iw-attempts-col{width:8%}
+#view-overview .iw-segment-table col.matrix-total{width:11%}
+#view-overview .iw-segment-table th,#view-overview .iw-segment-table td{padding-left:4px;padding-right:4px}
+#view-overview .iw-level-segments,#view-overview .iw-level-head{gap:3px}
+#view-overview .iw-progress{max-width:88px}
+#view-overview .iw-level-segments .matrix-cell{padding-left:3px;padding-right:3px}
