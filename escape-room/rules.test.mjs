@@ -1,0 +1,15 @@
+import assert from 'node:assert/strict';
+import {DURATION_SECONDS, REMEDIATION_SECONDS, scoreTask, recoverPoints, grade, remainingSeconds} from './rules.mjs';
+assert.equal(DURATION_SECONDS,2100);
+assert.equal(REMEDIATION_SECONDS,604800);
+for (const [i,v] of [10,9,7.5,5].entries()) assert.equal(scoreTask(10,1,i),v);
+assert.equal(scoreTask(10,.5,2),3.75);
+assert.equal(recoverPoints(100,40,1),45);
+assert.equal(recoverPoints(100,40,.5),22.5);
+assert.equal(recoverPoints(100,100,1),0);
+for(const [p,g] of [[100,1],[90,1],[89,2],[80,2],[79,3],[65,3],[64,4],[50,4],[49,5],[25,5],[24,6],[0,6]]) assert.equal(grade(p,100),g);
+assert.equal(remainingSeconds(1000,2000),0);
+assert.equal(remainingSeconds(2000,1001),1);
+assert.throws(()=>scoreTask(10,1,4));
+assert.throws(()=>recoverPoints(10,11,1));
+console.log('Escape room rules: all assertions passed');
