@@ -1,0 +1,101 @@
+/* ===== Klassen-Quiz im Spielwelt-Design (Info5/Info7): Pastell-Himmel, Lilita One + Fredoka,
+   dunkle Umrisse mit hartem Schatten für das Wichtige, Koralle = Handlung. Keine Emojis. ===== */
+@font-face{font-family:"Lilita One";font-weight:400;font-display:swap;src:url("../fonts/lilita-latin.woff2") format("woff2")}
+@font-face{font-family:"Fredoka";font-weight:500;font-display:swap;src:url("../fonts/fredoka-latin-500.woff2") format("woff2")}
+@font-face{font-family:"Fredoka";font-weight:600;font-display:swap;src:url("../fonts/fredoka-latin-600.woff2") format("woff2")}
+@font-face{font-family:"Fredoka";font-weight:700;font-display:swap;src:url("../fonts/fredoka-latin-700.woff2") format("woff2")}
+:root{color-scheme:light;--ink:#1f2340;--muted:#5e5b78;--karte:#ffffff;--rand:#e6def3;--coral:#f2643b;--coral-d:#cc4c27;--sun:#ffc531;
+  --mint:#19b48f;--lila:#8a5bd6;--himmel:#2f6fd6;--gut:#0f7a5f;--schlecht:#c23b2e;--sans:"Fredoka",system-ui,-apple-system,"Segoe UI",sans-serif;--serif:"Lilita One","Fredoka",sans-serif}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{font:500 18px/1.3 var(--sans);color:var(--ink);overflow:hidden;-webkit-tap-highlight-color:transparent;
+  background:radial-gradient(900px 520px at 6% -6%,#cfeaff 0,transparent 62%),radial-gradient(800px 520px at 104% 4%,#ffdced 0,transparent 60%),
+    radial-gradient(1000px 520px at 50% 112%,#ffeccb 0,transparent 62%),radial-gradient(#ffffff 1.2px,transparent 1.6px) 0 0/26px 26px,#f3efff}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;touch-action:manipulation}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:4px solid var(--himmel);outline-offset:3px}
+h1,h2,h3{font-family:var(--serif);font-weight:400;margin:0;letter-spacing:.01em;text-wrap:balance}
+p{margin:0}
+.versteckt{display:none!important}
+
+/* ---------- Bausteine ---------- */
+.q-knopf{display:inline-flex;align-items:center;justify-content:center;gap:10px;background:var(--coral);color:#fff;border:2.5px solid var(--ink);border-radius:16px;
+  padding:12px 26px;font:700 1.15rem var(--sans);box-shadow:0 5px 0 var(--ink);white-space:nowrap;transition:transform .08s,box-shadow .08s}
+.q-knopf:hover{background:#f57650}
+.q-knopf:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink)}
+.q-knopf.gross{font-size:1.5rem;padding:16px 36px;border-radius:20px}
+.q-knopf.hell{background:#fff;color:var(--ink)}
+.q-knopf.hell:hover{background:#f7f5fc}
+.q-knopf:disabled{opacity:.5;cursor:default;transform:none;box-shadow:0 5px 0 var(--ink)}
+.q-pille{display:inline-flex;align-items:center;gap:8px;background:#fff;border:2px solid var(--ink);border-radius:999px;padding:6px 14px;font:600 1rem var(--sans);white-space:nowrap;box-shadow:0 3px 0 var(--ink)}
+button.q-pille:active{transform:translateY(2px);box-shadow:0 1px 0 var(--ink)}
+.q-karte{background:var(--karte);border:2.5px solid var(--ink);border-radius:24px;box-shadow:0 6px 0 var(--ink)}
+.q-eyebrow{font:700 .85rem var(--sans);text-transform:uppercase;letter-spacing:.09em;color:#c2410c}
+.q-plakette{display:inline-flex;align-items:center;gap:6px;background:var(--sun);border:2px solid var(--ink);border-radius:999px;padding:3px 12px;font:700 .9rem var(--sans);white-space:nowrap}
+.q-ill{display:block;width:100%;height:100%;overflow:visible}
+
+/* Himmel-Bühne mit wandernden Wolken und Hügeln */
+.q-himmel{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;background:linear-gradient(180deg,#bfe3ff 0%,#d9ecff 52%,#ffe9d6 100%)}
+.q-himmel .sonne{position:absolute;right:7vw;top:6vh;width:9vmin;height:9vmin;border-radius:50%;background:#ffd54a;box-shadow:0 0 0 2.2vmin rgba(255,213,74,.3),0 0 0 4.6vmin rgba(255,213,74,.14);animation:q-puls 5s ease-in-out infinite}
+.q-himmel .wolke{position:absolute;height:6vmin;border-radius:999px;background:#fff;opacity:.9;animation:q-wolke linear infinite}
+.q-himmel .wolke::before,.q-himmel .wolke::after{content:"";position:absolute;background:#fff;border-radius:50%}
+.q-himmel .wolke::before{width:45%;height:150%;left:16%;bottom:20%}
+.q-himmel .wolke::after{width:34%;height:120%;left:50%;bottom:30%}
+.q-himmel .huegel{position:absolute;bottom:-14vh;border-radius:50%}
+.q-himmel .h1{left:-10vw;width:70vw;height:30vh;background:#a8e0b8}
+.q-himmel .h2{right:-14vw;width:80vw;height:34vh;background:#8fd6a5}
+.q-himmel .form{position:absolute;opacity:.16;animation:q-schweb linear infinite}
+@keyframes q-wolke{from{transform:translateX(-30vw)}to{transform:translateX(130vw)}}
+@keyframes q-puls{50%{transform:scale(1.06)}}
+@keyframes q-schweb{0%{transform:translateY(110vh) rotate(0)}100%{transform:translateY(-20vh) rotate(360deg)}}
+.nacht .q-himmel{background:linear-gradient(180deg,#26306b 0%,#3b3f86 55%,#6a5a9c 100%)}
+.nacht .q-himmel .sonne{background:#fff4c8;box-shadow:0 0 0 2vmin rgba(255,244,200,.12)}
+.nacht .q-himmel .wolke{opacity:.12}
+.nacht .q-himmel .h1{background:#2c3a6e}.nacht .q-himmel .h2{background:#34407a}
+
+/* Illustrations-Bewegung (aus dem Mega-Quiz übernommen) */
+@keyframes bob{50%{transform:translateY(-6px)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+.bob{animation:bob 2.4s ease-in-out infinite}.bob2{animation:bob 2s .6s ease-in-out infinite}
+.spin{transform-box:fill-box;transform-origin:center;animation:spin 4s linear infinite}
+.spin-slow{transform-box:fill-box;transform-origin:center;animation:spin 30s linear infinite}
+.roll{transform-box:fill-box;transform-origin:center;animation:roll 3s ease-in-out infinite alternate}
+@keyframes roll{from{transform:translateX(-30px) rotate(-120deg)}to{transform:translateX(20px) rotate(80deg)}}
+.swing{transform-origin:100px 0;animation:sw 2.6s ease-in-out infinite alternate}
+@keyframes sw{from{transform:rotate(-8deg)}to{transform:rotate(8deg)}}
+.sway{transform-box:fill-box;transform-origin:bottom center;animation:sw 2.2s ease-in-out infinite alternate}
+.tail{transform-box:fill-box;transform-origin:left bottom;animation:sw 1.2s ease-in-out infinite alternate}
+.tw{animation:tw 1.6s ease-in-out infinite alternate}@keyframes tw{to{opacity:.15}}
+.key{animation:key 1.8s infinite}@keyframes key{0%,8%{fill:#ffe27a}16%,100%{fill:#fff}}
+.note{animation:bob 1.2s infinite}
+.smk{animation:smk 1.6s infinite}@keyframes smk{to{transform:translate(-10px,-30px) scale(2.4);opacity:0}}
+.drop{animation:dr 1.4s infinite}@keyframes dr{from{transform:translateY(-10px);opacity:0}50%{opacity:1}to{transform:translateY(30px);opacity:0}}
+.spout{transform-box:fill-box;transform-origin:bottom center;animation:sp 1.6s infinite}@keyframes sp{0%{transform:scaleY(0)}50%{transform:scaleY(1)}100%{transform:scaleY(1.1);opacity:0}}
+.shake{transform-box:fill-box;transform-origin:center;animation:sh .8s infinite}@keyframes sh{0%,60%{transform:rotate(0)}70%{transform:rotate(-5deg)}80%{transform:rotate(5deg)}90%{transform:rotate(-3deg)}}
+.hand{transform-box:view-box;transform-origin:100px 84px;animation:spin 6s steps(60) infinite}
+
+/* Bildfenster: das Bild sitzt in einem kleinen Himmel mit Rahmen */
+.q-fenster{position:relative;border:2.5px solid var(--ink);border-radius:22px;box-shadow:0 6px 0 var(--ink);background:linear-gradient(180deg,#d9ecff,#fff4e6);overflow:hidden;display:grid;place-items:center}
+.q-fenster.nacht{background:radial-gradient(#fff 1px,transparent 1.6px) 0 0/34px 30px,linear-gradient(180deg,#26306b,#4a4790)}
+
+/* Antwortfelder */
+.q-antw{position:relative;display:flex;align-items:center;gap:clamp(10px,1.2vw,18px);border:2.5px solid var(--ink);border-radius:18px;box-shadow:0 5px 0 var(--ink);
+  color:#fff;padding:clamp(8px,1.2vh,16px) clamp(12px,1.4vw,22px);font:600 clamp(1.05rem,2.3vw,2rem)/1.15 var(--sans);text-align:left;overflow:hidden;transition:opacity .35s,transform .35s,filter .35s}
+.q-antw .q-form{flex:none;filter:drop-shadow(0 2px 0 rgba(31,35,64,.35))}
+.q-antw .txt{flex:1;overflow-wrap:break-word;hyphens:auto}
+.q-antw .marke{flex:none;width:clamp(34px,3.4vw,52px);height:clamp(34px,3.4vw,52px);border-radius:50%;background:#fff;color:var(--gut);display:none;place-items:center;border:2.5px solid var(--ink)}
+.q-antw .marke svg{width:70%}
+.q-antw.ok .marke{display:grid;animation:q-pop .5s cubic-bezier(.3,1.6,.5,1)}
+.q-antw.no{opacity:.32;filter:saturate(.4);transform:scale(.97)}
+.q-antw.ok{animation:q-sieg 1s ease}
+.q-antw.ok::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 30%,rgba(255,255,255,.45) 50%,transparent 70%);transform:translateX(-100%);animation:q-glanz 1.2s .3s ease-out}
+@keyframes q-pop{from{transform:scale(0) rotate(-20deg)}}
+@keyframes q-sieg{40%{transform:scale(1.04)}}
+@keyframes q-glanz{to{transform:translateX(100%)}}
+@keyframes q-rein{from{transform:translateY(30px) scale(.92);opacity:0}}
+@keyframes q-fallen{from{transform:translateY(-40px) scale(1.06);opacity:0}}
+@keyframes q-blende{from{opacity:0}}
+
+/* Konfetti */
+#q-konfetti{position:fixed;inset:0;pointer-events:none;z-index:50}
+
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01s!important;animation-iteration-count:1!important;transition:none!important}}

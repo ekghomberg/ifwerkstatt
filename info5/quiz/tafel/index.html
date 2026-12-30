@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Klassen-Quiz · Tafel</title>
+<meta name="theme-color" content="#bfe3ff">
+<link rel="icon" href="../../favicon.ico" sizes="any">
+<link rel="stylesheet" href="../quiz.css">
+<link rel="stylesheet" href="tafel.css">
+</head>
+<body>
+<div role="status" style="position:relative;z-index:10;padding:10px 16px;background:#fff3cd;color:#3d3015;font:600 15px system-ui;text-align:center;">Testversion: Das Online-Quiz ist noch nicht mit der eigenen Datenbank verbunden.</div>
+<div class="q-himmel" id="himmel"></div>
+<header class="t-kopf">
+  <div class="t-marke"><span class="t-logo" id="logo"></span><b>Klassen-Quiz</b><span class="t-titel" id="kopfTitel"></span></div>
+  <div class="t-rechts">
+    <span class="q-pille versteckt" id="kopfCode"></span>
+    <button class="q-pille" id="knopfTon" aria-label="Musik an oder aus"></button>
+    <button class="q-pille" id="knopfVoll" aria-label="Vollbild"></button>
+  </div>
+</header>
+<main id="tafel"></main>
+<canvas id="q-konfetti"></canvas>
+<script src="../../src/stationen/00-figuren.js"></script>
+<script src="../quiz.js"></script>
+<script src="../bilder.js"></script>
+<script src="../qrcode.js"></script>
+<script src="tafel.js"></script>
+</body>
+</html>
