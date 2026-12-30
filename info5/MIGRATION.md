@@ -29,3 +29,10 @@ sh tests/alle.sh
 Der Build kompiliert dieselben klassischen Skripte und CSS in versionierte, kleinere Bundles; alle 17 aktiven Stationen bleiben enthalten. Der statische Test prüft Stationenregistrierung, den verschachtelten Pfad, Offline-Modus und exemplarische Bewertungslogik. Die Laufzeit- und Spieltests müssen zusätzlich im echten Browser durchgeführt werden.
 
 Vor der Produktivfreigabe: `src/daten.js` auf die eigene, autorisierte Backend-Konfiguration umstellen, dann erneut bauen; niemals die Quellprojekt-URL oder service_role-Schlüssel übernehmen.
+
+## Verifizierter Backend-Blocker (Stand des Ports)
+Der autorisierte Schülerdaten-Abgleich (lokal, außerhalb von Git) hat 25 übereinstimmende UUIDs und 25 eindeutige Tiere festgestellt. Halbgruppe 1: 13; Halbgruppe 2: 12. Alle 25 individuellen Leicht-Modus-Einstellungen waren aus. Es wurden keine vorhandenen Notenwerte aus dem leeren Notenexport abgeleitet.
+
+`python3 tests/backend-inventory.py` ist derzeit absichtlich rot (Exit 2): Die öffentliche Quelle enthält zwar Client und einige Migrationen, aber **nicht den vollständigen produktiven Datenbankaufbau**. Die Frontend-Tabellen `abschluesse`, `kaempfe`, `kampf_regel` fehlen in den CREATE-TABLE-Skripten. SQL-Migrationen referenzieren zusätzlich `sicherungen`, `kampf_kind`, `kampf_forderung`. Für die RPCs `kampf_antwort`, `kampf_boss_alle`, `kampf_ende`, `kampf_platz`, `kampf_puls`, `kampf_stopp` gibt es keine Definition im Quellbestand. In `src/kampf.js` wird explizit die nicht enthaltene Migration `2026-12-05-kaempfe.sql` genannt. Das Abschlussprotokoll und die Sicherungslogik sind in NOTFALL.md beschrieben, aber ihre DDL fehlt.
+
+Um die Online-Funktionen mit vollständiger Datenintegrität zu aktivieren, sind der vollständige **Schema-only-Export** (ohne Nutzerdaten, Zugangsdaten, Schlüssel, Sitzungen oder Secrets) oder eine geprüfte Neuimplementierung der fehlenden Tabellen/RPCs erforderlich. Keine Anwendung der unvollständigen Quellmigrationen auf die gemeinsam genutzte Produktivdatenbank. Erst nach Herstellung und Test eines isolierten Zielschemas wird der echte Datenimport freigegeben.
