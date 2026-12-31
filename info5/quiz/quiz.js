@@ -1,10 +1,10 @@
 /* ===== Klassen-Quiz: gemeinsame Teile für Tafel und Kinder-Seite (08.12.2026) =====
    Datenbank: dieselbe Supabase wie Info5/Info7, aber eigene Tabellen quiz_* (siehe supabase/2026-12-08-quiz.sql).
    Gespeichert werden nur frei gewählte Spitznamen; Räume löschen sich nach einem Tag. */
-const QZ_DB={url:"",key:""}; // EKGHo: Online-Quiz noch nicht freigegeben.
+const QZ_DB={url:"https://dvlvqtegkiqcrrryvptf.supabase.co",key:"sb_publishable_qlfHN92uscV60EW0-yCQBA_V9FZPvZm"};
 async function qzRpc(fn,args){
-  if(!QZ_DB.url || !QZ_DB.key) throw new Error("Online-Quiz noch nicht freigegeben.");
-  const r=await fetch(`${QZ_DB.url}/rest/v1/rpc/${fn}`,{method:"POST",cache:"no-store",
+  if(!QZ_DB.url || !QZ_DB.key) throw new Error("Online-Quiz nicht erreichbar.");
+  const r=await fetch(`${QZ_DB.url}/rest/v1/rpc/info5_${fn}`,{method:"POST",cache:"no-store",
     headers:{"Content-Type":"application/json",apikey:QZ_DB.key,Authorization:"Bearer "+QZ_DB.key},body:JSON.stringify(args)});
   if(!r.ok)throw new Error(fn+" "+r.status);
   return r.json();
