@@ -1,7 +1,7 @@
 /* Informatik 5: Offline-Kopie der Seite. Netz zuerst (immer beim Server nachfragen, höchstens 3 Sekunden), sonst gespeicherte Kopie.
    Alle Apps teilen sich ekghomberg.github.io: nur Caches dieses Info5-Moduls werden gelöscht. */
-const CACHE="ekghomberg-ifwerkstatt-info5-2f7b504096";
-const CORE=["./","index.html","lehrer/","manifest-lehrer.webmanifest","manifest.webmanifest","icon.svg","favicon.ico","fonts/ahl-latin.woff2","fonts/ahl-latin-ext.woff2","fonts/ahm-latin.woff2","fonts/lilita-latin.woff2","fonts/fredoka-latin-500.woff2","fonts/fredoka-latin-600.woff2","fonts/fredoka-latin-700.woff2","vendor/supabase.js","build/styles.css?v=2f7b504096","build/bundle-0.js?v=2f7b504096","build/bundle-1.js?v=2f7b504096","build/bundle-2.js?v=2f7b504096","build/bundle-3.js?v=2f7b504096","build/bundle-4.js?v=2f7b504096"];
+const CACHE="ekghomberg-ifwerkstatt-info5-da98246301";
+const CORE=["./","index.html","lehrer/","manifest-lehrer.webmanifest","manifest.webmanifest","icon.svg","favicon.ico","fonts/ahl-latin.woff2","fonts/ahl-latin-ext.woff2","fonts/ahm-latin.woff2","fonts/lilita-latin.woff2","fonts/fredoka-latin-500.woff2","fonts/fredoka-latin-600.woff2","fonts/fredoka-latin-700.woff2","vendor/supabase.js","build/styles.css?v=da98246301","build/bundle-0.js?v=da98246301","build/bundle-1.js?v=da98246301","build/bundle-2.js?v=da98246301","build/bundle-3.js?v=da98246301","build/bundle-4.js?v=da98246301"];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(CACHE).then(c=>Promise.all(CORE.map(u=>c.add(u).catch(()=>{})))));self.skipWaiting()});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith("ekghomberg-ifwerkstatt-info5-")&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener("fetch",e=>{
