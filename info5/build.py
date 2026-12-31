@@ -47,11 +47,11 @@ def page(pref='',teacher=False):
 <div class="portal-brand"><span class="portal-mark" aria-hidden="true">EK</span><div><strong>Lehrkräfteportal</strong><small>INFORMATIK · KLASSE 5</small></div></div>
 <nav class="portal-controls" id="portalControls" role="tablist" aria-label="Reihe auswählen" hidden>
 <button type="button" class="portal-tab" id="portalInfo5" role="tab" aria-controls="app" aria-selected="true">Info 5</button>
-<button type="button" class="portal-tab" id="portalErste" role="tab" aria-controls="firstSeriesPanel" aria-selected="false">Meine erste Reihe</button>
+<button type="button" class="portal-tab" id="portalErste" role="tab" aria-controls="firstSeriesPanel" aria-selected="false">Codierung</button>
 <button type="button" class="portal-logout" id="portalLogout">Abmelden</button>
 </nav>
 </header>'''
-    portal_first='''<section class="portal-first" id="firstSeriesPanel" hidden aria-label="Lehrkräfteansicht Meine erste Reihe"><iframe id="firstSeriesFrame" title="Lehrkräfteansicht Meine erste Reihe" loading="lazy"></iframe></section>'''
+    portal_first='''<section class="portal-first" id="firstSeriesPanel" hidden aria-label="Lehrkräfteansicht Codierung"><iframe id="firstSeriesFrame" title="Lehrkräfteansicht Codierung" loading="lazy"></iframe></section>'''
     portal_script='''<script>
 (()=>{
   const controls=document.getElementById("portalControls"),app=document.getElementById("app"),panel=document.getElementById("firstSeriesPanel"),frame=document.getElementById("firstSeriesFrame"),info5=document.getElementById("portalInfo5"),erste=document.getElementById("portalErste");
