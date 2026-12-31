@@ -1,0 +1,117 @@
+/* =====================================================================
+   Einstieg für Lehrkräfte (29.12.2026): Einrichten, Kinder eintragen, Hilfe, Konto. Gehört zu src/einstieg.js.
+   ===================================================================== */
+dialog.w-dlg.ei{width:min(1040px,96vw);height:min(660px,calc(100dvh - 16px));max-height:none;padding:0;overflow:hidden}
+dialog.w-dlg.ei[open]{display:flex;flex-direction:column}
+dialog.w-dlg.ei-hilfe{width:min(760px,96vw)}dialog.w-dlg.ei-konto{width:min(680px,96vw);height:fit-content;max-height:calc(100dvh - 16px)}
+.ei-kopf{position:relative;flex:none;display:flex;align-items:center;gap:18px;padding:14px 64px 12px 24px;border-bottom:1.5px solid var(--line);min-height:66px}
+.ei-kopf>div:first-child{flex:1;min-width:0}
+dialog.ei .ei-kopf h2{margin:0}
+.ei-kopf .w-x{display:grid;place-items:center;padding:0}
+.ei-inhalt{flex:1;min-height:0;overflow:auto;padding:16px 24px;position:relative}
+.ei-inhalt h3{font:600 1.05rem/1.25 var(--sans)!important;margin:0 0 7px!important}
+.ei-inhalt section+section{margin-top:15px}
+.ei-zeile h3{margin:0!important;white-space:nowrap}
+.ei-unten label{display:flex!important;align-items:center;gap:8px;margin:0!important}
+.ei-inhalt .w-hinweis{margin-top:5px}
+.ei-zwei{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:8px 32px;align-content:start}
+.ei-fuss{flex:none;display:flex;align-items:center;justify-content:flex-end;gap:12px;padding:12px 24px 16px;border-top:1.5px solid var(--line)}
+.ei-fuss .w-meldung{margin-right:auto;padding:8px 12px}
+.ei-summe{margin:0 auto 0 0!important;font:500 1rem var(--sans)}
+.ei select{min-height:42px;border-radius:11px;border:1.5px solid var(--w-rand,#e6def3);background:var(--surface);color:var(--ink);font:600 .95rem var(--sans);padding:0 10px}
+/* Schritte */
+.ei-schritte{display:flex;gap:8px;list-style:none;margin:0;padding:0}
+.ei-schritte li{display:flex;align-items:center;gap:7px;font:600 .92rem var(--sans);color:var(--muted)}
+.ei-schritte li+li::before{content:"";width:18px;height:2px;border-radius:2px;background:var(--line)}
+.ei-schritte i{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--fill2);font-style:normal;font-weight:700}
+.ei-schritte .an{color:var(--ink)}.ei-schritte .an i{background:var(--coral);color:#fff}
+.ei-schritte .ok i{background:#0f8a6c;color:#fff}
+/* Auswahl */
+.ei-seg{display:inline-flex;gap:4px;padding:4px;border-radius:13px;background:var(--fill2)}
+.ei-seg button{min-height:38px;padding:0 14px;border:0;border-radius:10px;background:none;color:var(--ink);font:600 .95rem var(--sans);cursor:pointer;white-space:nowrap}
+.ei-seg button.an{background:var(--surface);box-shadow:0 1px 3px rgba(31,35,64,.28)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .ei-seg button.an{background:#4a4e78}}
+:root[data-theme="dark"] .ei-seg button.an{background:#4a4e78}
+.ei-chips{display:flex;flex-wrap:wrap;gap:6px}
+.ei-chip{display:grid;place-content:center;justify-items:center;min-width:54px;height:46px;padding:0 6px;border-radius:13px;border:2px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;font-family:var(--sans)}
+.ei-chip b{font:600 1.1rem/1.1 var(--sans)}.ei-chip small{font:500 .72rem/1.1 var(--sans);color:var(--muted);max-width:58px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ei-chip.an{border-color:var(--coral);background:color-mix(in srgb,var(--coral) 13%,var(--surface))}
+.ei-chip:disabled{cursor:default;background:var(--fill);border-style:dashed}.ei-chip:disabled b{color:var(--muted)}
+.ei-chips+input.w-feld{margin-top:8px;width:100%;min-height:44px}
+.ei-zeile{display:flex;align-items:center;gap:16px;justify-content:space-between}
+/* Stundenplan */
+.ei-plan{width:100%;border-collapse:separate;border-spacing:5px;table-layout:fixed;margin:4px -5px 0}
+.ei-plan th{font:600 .9rem var(--sans);color:var(--muted);padding:0;text-align:center;background:none;border:0}
+.ei-plan th:first-child{width:66px;text-align:left}.ei-plan tbody th b{display:block;font:600 .9rem/1.1 var(--sans);color:var(--ink)}.ei-plan tbody th small{font:500 .8rem var(--sans)}
+.ei-plan td{padding:0;border:0}
+.ei-z{display:grid;place-items:center;width:100%;height:42px;padding:0;border-radius:11px;border:1.5px solid var(--line);background:var(--fill);color:transparent;font:600 .92rem var(--sans);cursor:pointer}
+.ei-z:hover,.ei-z:focus-visible{border-color:var(--ink);color:var(--muted)}
+.ei-z.an{color:#fff;border-color:transparent;background:#2f6fd6}.ei-z.an.g2{background:#d6457f}.ei-z.an.g0{background:#2f6fd6}
+.ei-z.belegt{cursor:default;color:var(--muted);border-style:dashed;background:none}
+.ei-unten,.ei-andere{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:8px;font:500 .95rem var(--sans)}
+.ei-andere{justify-content:flex-start}.ei-andere input{min-height:42px;border-radius:11px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);font:600 .95rem var(--sans);padding:0 10px}
+/* Kinder */
+.ei-ein{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:stretch}
+.ei-tipp form{display:flex;gap:8px;margin-top:8px}.ei-tipp input{flex:1;min-height:48px;font-size:1.05rem!important}.ei-tipp .w-btn{padding:0 15px}
+.ei-ab{margin-top:0;display:flex;align-items:center;gap:14px;padding:12px 18px;border-radius:16px;border:2.5px dashed #a9a3c4;background:var(--fill);cursor:pointer}
+.ei-ab:hover,.ei.zieh .ei-ab{border-color:var(--coral);background:color-mix(in srgb,var(--coral) 9%,var(--surface))}
+.ei-ab svg{flex:none}.ei-ab b{display:block;font:600 1.02rem/1.25 var(--sans)}.ei-ab small{font:500 .88rem/1.35 var(--sans);color:var(--muted)}
+.ei-meld{margin-top:12px;justify-content:space-between}.ei-meld .w-link{color:inherit;flex:none}
+.ei-werk{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:14px 0 8px}
+.ei-werk .w-hinweis{margin:0 0 0 auto}
+.ei-halb{display:inline-flex;align-items:center;gap:10px;font:600 .95rem var(--sans)}
+.ei-kinder{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(226px,1fr));gap:8px}
+.ei-kind{display:grid;grid-template-columns:52px minmax(0,1fr) 34px;grid-template-rows:auto auto;column-gap:8px;align-items:center;padding:6px 4px 7px 6px;border-radius:15px;border:1.5px solid var(--line);background:var(--surface)}
+.ei-kind.neu{animation:ei-rein .3s ease-out both}
+@keyframes ei-rein{from{opacity:0;transform:scale(.92)}}
+.ei-tier{grid-row:1/3;width:52px;height:52px;display:grid;place-items:center;border:0;border-radius:13px;background:var(--fill);cursor:pointer;padding:0}
+.ei-tier:hover{background:var(--fill2)}
+body.welt .ei-kn{grid-column:2;width:100%;min-width:0;min-height:0;border:0;border-bottom:1.5px solid transparent;background:none;color:var(--ink);font:600 1rem var(--sans);padding:2px 0;border-radius:0}
+body.welt .ei-kn:hover{border-color:var(--line)}body.welt .ei-kn:focus{outline:0;border-color:var(--himmel)}
+.ei-kind>small{grid-column:2;grid-row:2;font:500 .85rem var(--sans);color:var(--muted)}
+.ei-g{grid-column:2/4;grid-row:2;justify-self:end;margin-right:6px;min-height:28px;border:0;border-radius:9px;padding:0 9px;font:600 .82rem var(--sans);cursor:pointer;background:#dbe8ff;color:#1d4c9e}
+.ei-g.g2{background:#fde0ec;color:#a31f57}.ei-g.g0{background:#fff0c2;color:#6b4e00;outline:1.5px dashed #d9a520}
+.ei-x{grid-column:3;grid-row:1;display:grid;place-items:center;width:32px;height:30px;border:0;border-radius:9px;background:none;color:var(--muted);cursor:pointer;padding:0}.ei-x:hover{background:var(--fill2);color:var(--bad)}
+.ei-x svg{width:14px;height:14px}
+.ei-leer{display:flex;flex-wrap:wrap;justify-content:center;gap:14px;padding:46px 0 0}.ei-leer p{width:100%;text-align:center;color:var(--muted);font:500 1.02rem var(--sans)}
+.ei-wahl{position:absolute;inset:0;z-index:3;display:grid;place-items:center;background:rgba(31,35,64,.42)}
+.ei-wahl>div{width:min(620px,92%);max-height:86%;overflow:auto;padding:20px 22px;border-radius:20px;background:var(--surface)}
+.ei-wahl h3{font:400 1.35rem var(--serif)!important;margin:0 0 8px}
+/* Fertig */
+.ei-ablauf{margin:0;padding:0;list-style:none;counter-reset:a;display:grid;gap:12px}
+.ei-ablauf li{counter-increment:a;position:relative;padding-left:44px;min-height:32px;font:500 1rem/1.4 var(--sans)}
+.ei-ablauf li::before{content:counter(a);position:absolute;left:0;top:0;width:31px;height:31px;border-radius:50%;display:grid;place-items:center;background:var(--himmel);color:#fff;font:700 .95rem var(--sans)}
+.ei-ablauf b{font-weight:600}
+.ei-adr{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.ei-adr code{font:600 1.02rem var(--sans);padding:9px 13px;border-radius:11px;background:var(--fill2);color:var(--ink)}
+/* Willkommen, Startklar */
+.ei-will{margin-top:6px}
+.ei-dann{list-style:none;margin:18px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.ei-dann li{display:flex;gap:14px;align-items:flex-start}.ei-dann i{flex:none;display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:var(--sun);color:#1f2340;font:400 1.2rem var(--serif)}
+.ei-dann b{font:600 1.1rem var(--sans)}
+.ei-start ul{list-style:none;margin:0 0 10px;padding:0;display:grid;gap:8px}
+.ei-start li{display:flex;align-items:center;gap:12px;min-height:50px;padding:5px 12px;border-radius:14px;background:var(--fill)}
+.ei-start li b{flex:1;font:600 1.02rem var(--sans)}
+.ei-start li i{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;border:2.5px solid var(--w-grau)}
+.ei-start li.ok i{background:#0f8a6c;border-color:#0f8a6c;color:#fff}
+/* Hilfe */
+.ei-hilfe .ei-kopf>div:first-child{flex:none}.ei-such{flex:1;display:flex;align-items:center;gap:8px;color:var(--muted);margin:0}
+.ei-such input{flex:1;min-height:44px}
+.ei-hg details{border-radius:13px;background:var(--fill);margin-top:6px}
+.ei-hg summary{cursor:pointer;padding:12px 16px;font:600 1rem/1.3 var(--sans)}.ei-hg details p{padding:0 16px 14px;font:500 1rem/1.5 var(--sans);max-width:62ch}
+.ei-hg h3{color:var(--muted)}
+/* Konto, Einladung */
+.ei-reihe{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:8px}.ei-reihe input{flex:1;min-width:180px;min-height:44px}
+.ei-leute{list-style:none;margin:10px 0;padding:0;display:grid;gap:8px}
+.ei-leute li{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px;border-radius:14px;border:1.5px solid var(--line)}
+.ei-leute b{display:block;font:600 1rem var(--sans);overflow-wrap:anywhere}.ei-leute small{font:500 .88rem var(--sans);color:var(--muted)}
+.ei-link{display:grid;gap:10px;justify-items:start;padding:14px;border-radius:14px;background:var(--good-soft)}.ei-link>b,.ei-link small{font-family:var(--sans)}
+.ei-link dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:5px 16px;margin:0;font:500 1rem var(--sans)}.ei-link dt{color:var(--muted)}.ei-link dd{margin:0;font-weight:600;overflow-wrap:anywhere;user-select:all}.ei-link .pw{font:700 1.15rem ui-monospace,Consolas,monospace;letter-spacing:.04em}
+.ei-kn2{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}.ei-rot{color:var(--bad);font:600 .95rem var(--sans)}
+.w-login.ei-einl .ei-reihe{margin-top:0}.w-login label small{font-weight:500;color:var(--muted)}
+.ei-pw{position:relative}.ei-pw input{padding-right:52px}.ei-pw button{position:absolute;right:4px;top:4px;width:42px;height:40px;border:0;background:none;color:var(--muted);cursor:pointer;display:grid;place-items:center}
+@media (max-width:720px){.ei-zwei,.ei-ein,.ei-dann{grid-template-columns:minmax(0,1fr)}.ei-seg{display:flex}.ei-seg button{flex:1;padding:0 8px;font-size:.88rem;white-space:normal;line-height:1.15}.ei-leute li{flex-direction:column;align-items:stretch}.ei-kn2{justify-content:flex-start}.ei-reihe .ei-seg{flex:1 1 100%}.ei-hilfe .ei-such{min-width:0}
+  .ei-schritte li{font-size:0;gap:0}.ei-schritte li+li::before{width:10px;margin-right:8px}}
+@media (max-width:640px){.ei-kopf{padding:12px 56px 10px 16px;flex-wrap:wrap;gap:8px}.ei-inhalt{padding:14px 16px}.ei-fuss{padding:10px 16px 14px;flex-wrap:wrap}.ei-fuss .w-meldung,.ei-summe{width:100%}.ei-fuss .w-btn{flex:1;padding:0 12px}
+  .ei-z{font-size:.72rem;height:44px}.ei-plan th:first-child{width:50px}.ei-werk .w-hinweis{margin:0}.ei-hilfe .ei-kopf>div:first-child{display:none}
+  .w-buehne.ei-will{grid-template-columns:1fr}.w-lkopf .w-rechts .w-pill{padding:6px 11px}}
+.ei-zeile select{width:auto;flex:none}.ei-inhalt .ei-zeile .w-hinweis{margin-top:2px}

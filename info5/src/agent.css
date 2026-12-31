@@ -1,0 +1,165 @@
+/* ---------- Agenten-Stil, ruhige Fassung (02.12.2026 abends) – nur wenn body.agent gesetzt ist, siehe src/agent.js ----------
+   Talib: Farben gut, aber zu unruhig und zu viel. Darum: helles Papier ohne Muster-Kleckse, feine Linien statt dicker Umrisse,
+   EINE kräftige Farbe für die Handlung (Koralle), Gelb nur für „Merke“, Grün nur für richtig. Bewegung nur als Antwort auf eine Handlung. */
+body.agent{
+  --bg:#faf6f0; --karo:#efe6d8; --surface:#ffffff; --ink:#1f2340; --muted:#6b6880; --line:#e8e0d4;
+  --fill:rgba(31,35,64,.04); --fill2:rgba(31,35,64,.1);
+  --accent:#2f6fd6; --accent-ink:#ffffff; --marker:#ffd54a; --marker-ink:#1f2340;
+  --good:#0f7a5f; --bad:#c23b2e; --good-soft:#e3f6ef; --bad-soft:#fdecea; --gold:#1f2340;
+  --tint:rgba(47,111,214,.08);
+  --sans:"Fredoka",system-ui,-apple-system,"Segoe UI",sans-serif; --serif:"Lilita One",var(--sans);
+  --r:12px; --r-l:22px; --r-m:14px;
+  --rand:#e3dacd; --stark:#1f2340; --coral:#f2643b; --coral-d:#cc4c27; --mint:#19b48f; --sun:#ffc531;
+  --karte:#ffffff; --sch:0 1px 2px rgba(31,35,64,.06),0 2px 8px rgba(31,35,64,.05);
+  font-weight:500;background:var(--bg)}
+/* Zimmerwand: sanfte Farbflächen statt Grau (Talib: „zu grau und monoton“) */
+body.agent.ag-spiel{background:radial-gradient(900px 520px at 6% -6%,#cfeaff 0,transparent 62%),radial-gradient(800px 520px at 104% 4%,#ffdced 0,transparent 60%),radial-gradient(1000px 520px at 50% 112%,#ffeccb 0,transparent 62%),
+  radial-gradient(#ffffff 1.2px,transparent 1.6px) 0 0/26px 26px,#f3efff;background-attachment:fixed}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) body.agent.ag-spiel{background:radial-gradient(900px 520px at 6% -6%,#22305e 0,transparent 62%),radial-gradient(800px 520px at 104% 4%,#3a2550 0,transparent 60%),radial-gradient(#2a2d50 1.2px,transparent 1.6px) 0 0/26px 26px,#171a30;background-attachment:fixed}}
+:root[data-theme="dark"] body.agent.ag-spiel{background:radial-gradient(900px 520px at 6% -6%,#22305e 0,transparent 62%),radial-gradient(800px 520px at 104% 4%,#3a2550 0,transparent 60%),radial-gradient(#2a2d50 1.2px,transparent 1.6px) 0 0/26px 26px,#171a30;background-attachment:fixed}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) body.agent{
+  --bg:#16182b; --karo:#23263f; --surface:#1e2138; --ink:#eef0fa; --muted:#a8abc4; --line:#30334f;
+  --fill:rgba(238,240,250,.05); --fill2:rgba(238,240,250,.14);
+  --accent:#86b4ff; --accent-ink:#10142c; --good:#5fd9b5; --bad:#ff9a8c; --good-soft:#173a33; --bad-soft:#40232a; --gold:#eef0fa;
+  --tint:rgba(134,180,255,.12); --rand:#33375a; --stark:#eef0fa; --karte:#23263f; --sch:0 1px 2px rgba(0,0,0,.3);background:var(--bg)}}
+:root[data-theme="dark"] body.agent{
+  --bg:#16182b; --karo:#23263f; --surface:#1e2138; --ink:#eef0fa; --muted:#a8abc4; --line:#30334f;
+  --fill:rgba(238,240,250,.05); --fill2:rgba(238,240,250,.14);
+  --accent:#86b4ff; --accent-ink:#10142c; --good:#5fd9b5; --bad:#ff9a8c; --good-soft:#173a33; --bad-soft:#40232a; --gold:#eef0fa;
+  --tint:rgba(134,180,255,.12); --rand:#33375a; --stark:#eef0fa; --karte:#23263f; --sch:0 1px 2px rgba(0,0,0,.3);background:var(--bg)}
+
+/* Blatt: ruhig, eine feine Kante, weicher Schatten */
+body.agent #app{border:1px solid var(--rand);border-radius:22px;box-shadow:0 1px 3px rgba(31,35,64,.05),0 12px 32px rgba(31,35,64,.06)}
+body.agent.ag-spiel #app{background:transparent;border-color:transparent;box-shadow:none}
+body.agent.ag-spiel .nav{position:static;background:transparent;border-top-color:transparent;margin-top:4px}
+body.agent h1{font:400 clamp(1.75rem,3.6vw,2.15rem)/1.1 var(--serif);letter-spacing:.3px;margin:2px 0 14px}
+body.agent h2{font-family:var(--serif);font-weight:400;letter-spacing:.2px}
+body.agent b,body.agent strong{font-weight:600}
+body.agent .frage{font-weight:600;font-size:1.2rem}
+body.agent .eyebrow{font-weight:600;letter-spacing:.03em;text-transform:none;font-size:.85rem}
+
+/* Kopfzeile */
+body.agent .leiste{font-weight:500}
+body.agent .leiste .haus{border:1px solid var(--rand)!important;border-radius:99px!important;background:var(--karte)!important;color:var(--ink)!important;box-shadow:none}
+body.agent .leiste .pts{color:var(--ink);font:600 1rem/1.2 var(--sans);padding-left:24px;position:relative}
+body.agent .leiste .pts::before{content:"";position:absolute;left:0;top:50%;width:18px;height:18px;margin-top:-9px;background:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 2l3 6.5 7 .8-5.2 4.8 1.5 7L12 17.6 5.7 21l1.5-7L2 9.3l7-.8z" fill="%23ffc531"/></svg>') center/contain no-repeat}
+body.agent .leiste .pts.ag-bump{animation:ag-bump .4s ease-out}
+@keyframes ag-bump{40%{transform:scale(1.18)}}
+
+/* Fortschritt: kleine runde Punkte */
+body.agent .steps{gap:5px;margin:0 0 20px}
+body.agent .steps i{width:16px;height:16px;border-radius:50%;border:1.5px solid var(--fill2);background:transparent}
+body.agent .steps i.ok{background:var(--mint);border-color:var(--mint)}
+body.agent .steps i.now,body.agent .steps i.hier{border:2px solid var(--coral);background:color-mix(in srgb,var(--coral) 18%,transparent)}
+body.agent .steps.springen i{height:16px}
+
+/* Art des Teils: kleines Etikett mit Symbol */
+body.agent .art{display:inline-flex;align-items:center;gap:7px;color:var(--muted);font:600 .9rem/1 var(--sans);margin:0 0 6px}
+body.agent .art .ag-ico{width:22px;height:22px;display:grid;place-items:center;flex:none}
+body.agent .art .ag-ico svg{width:100%;height:100%}
+
+/* Merke: ruhiger gelber Hinweis */
+body.agent .aha,body.agent .aha.merke{background:color-mix(in srgb,var(--marker) 22%,var(--surface));color:var(--ink);border:0;border-left:4px solid var(--marker);border-radius:10px;padding:10px 14px;font-size:1rem;margin:0 0 18px;box-shadow:none}
+body.agent .aha b:first-child{background:none;color:inherit;padding:0;margin-right:4px;font-weight:700}
+
+/* Knöpfe: nur „Weiter“ ist kräftig */
+body.agent .btn{background:var(--coral);color:#fff;border:0;border-radius:12px;font:600 1.1rem/1 var(--sans);box-shadow:0 3px 0 var(--coral-d);transition:transform .1s,box-shadow .1s,background .15s}
+body.agent .btn:hover:not(:disabled){background:color-mix(in srgb,var(--coral) 92%,#000)}
+body.agent .btn:active:not(:disabled){transform:translateY(2px);box-shadow:0 1px 0 var(--coral-d);filter:none}
+body.agent .btn.ghost{background:var(--karte);color:var(--ink);border:1px solid var(--rand);box-shadow:none}
+body.agent .btn.ghost:hover:not(:disabled){background:var(--fill)}
+body.agent .btn.ghost:active:not(:disabled){box-shadow:none}
+body.agent .btn:disabled{opacity:.45}
+body.agent #weiter.puls{animation:ag-glow 1.8s ease-in-out infinite}
+@keyframes ag-glow{50%{box-shadow:0 3px 0 var(--coral-d),0 0 0 6px color-mix(in srgb,var(--coral) 22%,transparent)}}
+body.agent .nav{border-top:1px solid var(--line);border-radius:0 0 21px 21px}
+
+/* Karten, Antworten, Ordner-Kästen: weiße Karten mit feiner Kante */
+body.agent .karte,body.agent .wkarte,body.agent .antwort{border:1.5px solid var(--rand);border-radius:12px;background:var(--karte);box-shadow:var(--sch);font-weight:500;transition:transform .12s,border-color .12s,box-shadow .12s}
+body.agent .karte:hover:not(:disabled),body.agent .antwort:hover:not(:disabled){border-color:color-mix(in srgb,var(--coral) 55%,var(--rand))}
+body.agent .karte:active,body.agent .antwort:active:not(:disabled){transform:scale(.98)}
+body.agent .karte.an{border-color:var(--coral);background:color-mix(in srgb,var(--coral) 8%,var(--karte));color:var(--ink);box-shadow:0 0 0 3px color-mix(in srgb,var(--coral) 20%,transparent);transform:none}
+body.agent .karte.falsch,body.agent .antwort.falsch{animation:ag-wackel .3s}
+body.agent .antwort.richtig{background:var(--good-soft);border-color:var(--mint);color:var(--good)}
+body.agent .topf{border:1.5px dashed var(--fill2);border-radius:14px;background:var(--fill)}
+body.agent .topf.bereit{border-style:solid;border-color:var(--mint);background:color-mix(in srgb,var(--mint) 8%,transparent)}
+body.agent .figur .nb{border-radius:12px}
+body.agent .figur>div{border:1px solid var(--rand);border-radius:4px 14px 14px 14px;background:var(--karte)}
+body.agent .nachricht{border:1px solid var(--rand);border-radius:14px}
+body.agent input[type=text],body.agent select{border:1.5px solid var(--rand);border-radius:12px}
+body.agent input[type=text]:focus,body.agent select:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--tint)}
+
+/* Rückmeldungen */
+body.agent .msg{border:0;border-radius:10px;font-weight:500}
+body.agent .msg.ok{background:var(--good-soft);color:var(--good)}
+body.agent .msg.no{background:var(--bad-soft);color:var(--bad)}
+body.agent .toast{border-radius:99px;font-weight:600;background:var(--stark);color:var(--bg);border:0;box-shadow:0 6px 18px rgba(0,0,0,.18)}
+body.agent .hilfe-box{border:1px solid var(--rand);border-radius:14px}
+
+/* Helfer: das eigene Tier mit Sprechblase, klein und ruhig */
+.ag-helfer{display:none}
+body.agent .ag-helfer{display:flex;align-items:center;gap:10px;margin:0 0 12px}
+.ag-figur{width:44px;flex:none}.ag-figur svg{width:100%;height:auto;display:block}
+.ag-figur.hops{animation:ag-hops .5s}.ag-figur.wackel{animation:ag-wackel .35s}
+@keyframes ag-hops{40%{transform:translateY(-10px)}}
+@keyframes ag-wackel{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+.ag-blase{order:2;position:relative;background:var(--fill);color:var(--ink);border-radius:14px;padding:7px 12px;font-weight:500;font-size:.98rem;line-height:1.3}
+.ag-blase.gut{background:var(--good-soft);color:var(--good)}.ag-blase.oops{background:var(--bad-soft);color:var(--bad)}
+.ag-name{display:none}
+@media (min-width:1300px){
+  body.agent .ag-helfer{position:fixed;left:max(10px,calc(50% - 26rem - 200px));bottom:110px;width:176px;flex-direction:column;gap:8px;margin:0;z-index:4}
+  body.agent .ag-blase{order:0;width:100%;text-align:center;background:var(--karte);border:1px solid var(--rand);box-shadow:var(--sch)}
+  body.agent .ag-blase.gut{background:var(--good-soft);border-color:transparent}body.agent .ag-blase.oops{background:var(--bad-soft);border-color:transparent}
+  body.agent .ag-figur{width:84px}
+}
+
+/* Erfolg: ein klarer Moment, kein Feuerwerk */
+.ag-ruf{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:6px;z-index:35;pointer-events:none;
+  background:var(--surface,#fff);border-radius:22px;padding:22px 38px;box-shadow:0 18px 50px rgba(31,35,64,.18);animation:ag-ruf 1.3s ease forwards}
+.ag-ruf b{font:400 clamp(30px,4.4vw,44px)/1 "Lilita One",sans-serif;color:var(--mint,#19b48f)}
+.ag-ruf span{font:600 18px Fredoka,sans-serif;color:var(--muted,#6b6880)}
+.ag-ruf.lang{animation-duration:3.4s;max-width:min(92vw,440px);text-align:center}
+.ag-gelernt{margin:10px 0 0;padding:10px 14px;border-radius:12px;background:color-mix(in srgb,#ffd54a 25%,#fff);color:#1f2340;font:500 1.02rem/1.35 Fredoka,sans-serif}
+.ag-gelernt b{font:inherit;font-weight:700;color:inherit}
+.ag-gelernt em{display:block;font-style:normal;font-weight:700;font-size:.8rem;color:#8a6d00;margin-bottom:2px}
+@keyframes ag-ruf{0%{opacity:0;transform:translate(-50%,-44%) scale(.96)}15%,75%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-54%)}}
+.ag-konfetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:34}
+.ag-flieger{display:none}
+
+/* Runden-Anzeige */
+body.agent .r-punkte i{border-radius:50%}
+body.agent .r-geschafft{background:var(--good-soft);color:var(--good);border-radius:99px;padding:1px 10px}
+
+/* Ergebnis */
+body.agent .ag-erg-figur{width:72px;margin:0 0 6px}
+body.agent .ag-erg-figur svg{width:100%;height:auto}
+body.agent .ergebnis h1{font-size:clamp(1.6rem,3.4vw,2rem)}
+body.agent .stempel{border:3px solid var(--coral);color:var(--coral);border-radius:16px;background:var(--karte)}
+body.agent .stempel .z{font-family:var(--serif);font-weight:400}
+
+@media (prefers-reduced-motion:reduce){body.agent *,.ag-ruf{animation:none!important;transition:none!important}}
+/* Geschafft-Karte bleibt stehen, bis es weitergeht (seit 04.12.2026): Knopf „Weiter“ + Balken, der abläuft */
+.ag-ruf.bleibt{pointer-events:auto;animation:ag-ruf-ein .35s cubic-bezier(.2,1.3,.5,1) forwards;z-index:60;border:3px solid var(--mint,#19b48f);min-width:min(90vw,320px)}
+@keyframes ag-ruf-ein{from{opacity:0;transform:translate(-50%,-44%) scale(.94)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+.wk-los{margin-top:14px;min-height:54px;padding:10px 34px;font-size:1.25rem;background:var(--mint,#19b48f);border-color:var(--mint,#19b48f);color:#fff;animation:wk-glow 1.6s ease-in-out infinite}
+@keyframes wk-glow{50%{box-shadow:0 0 0 8px rgba(25,180,143,.25)}}
+.wk-los em{font-style:normal;opacity:.75;font-size:1rem;margin-left:4px}
+.wk-balken{display:block;width:100%;height:6px;border-radius:3px;background:rgba(25,180,143,.18);overflow:hidden;margin-top:12px}
+.wk-balken u{display:block;height:100%;background:var(--mint,#19b48f);transform-origin:left;animation:wk-ab linear forwards}
+@keyframes wk-ab{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+@media (prefers-reduced-motion:reduce){.ag-ruf.bleibt,.wk-los{animation:none!important}.wk-balken{display:none}}
+/* Auftrags-Karte vor jedem Spiel (04.12.2026) */
+.ag-intro{max-width:620px;margin:24px auto 8px;padding:26px 30px 22px;border-radius:26px;background:#fff;border:3px solid #ffd54a;box-shadow:0 6px 0 #f2c94c,0 18px 40px rgba(31,35,64,.14);
+  display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;color:#1f2340;animation:ai-rein .45s cubic-bezier(.2,1.3,.5,1)}
+@keyframes ai-rein{from{opacity:0;transform:translateY(18px) scale(.97)}}
+.ai-kopf{display:flex;align-items:center;gap:8px;margin:0;font:600 .9rem var(--sans);color:#6b6880}
+.ai-kopf .ag-ico svg{width:26px;height:26px}
+.ai-tier{font-size:64px;line-height:1;animation:ai-hops 1.6s ease-in-out infinite}
+@keyframes ai-hops{50%{transform:translateY(-6px)}}
+.ag-intro h2{margin:0;font:400 clamp(26px,3.2vw,34px)/1.1 "Lilita One",sans-serif;color:#1f2340}
+.ai-auftrag{margin:4px 0 6px;font:600 1.35rem/1.45 var(--sans);max-width:30ch}
+.ai-auftrag b{color:#f2643b}
+.ai-auftrag .lp-chip svg{width:30px}
+.ai-los{min-height:60px;padding:12px 40px;font-size:1.3rem;margin-top:4px}
+.ai-taste{color:#6b6880;font:500 .85rem var(--sans)}
+@media (prefers-reduced-motion:reduce){.ag-intro,.ai-tier{animation:none}}
