@@ -6,7 +6,7 @@
    Lehrkraft (#lehrer): Stände sehen, Vornamen zuordnen (nur lokal), Klassen von Hand öffnen/schließen.
    Neue Stunde = neue Datei in src/stationen/ (siehe README).
    ===================================================================== */
-const VERSION="2fdd8c770e";
+const VERSION="20bf4594dc";
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const $=q=>document.querySelector(q);
 const lsGet=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
@@ -179,8 +179,8 @@ const db={
   },
 
   /* --- Lehrkraft --- */
-  async lSitzung(){if(!CLOUD){window.dispatchEvent(new Event("if5-teacher-authenticated"));return true}const {data}=await sb.auth.getSession();const ok=!!data.session&&this.hatSchluessel();if(ok)window.dispatchEvent(new Event("if5-teacher-authenticated"));return ok},
-  async lAnmelden(email,pw){const {error}=await sb.auth.signInWithPassword({email,password:pw});if(error)throw error;await this._schluessel(email,pw);window.dispatchEvent(new Event("if5-teacher-authenticated"))},
+  async lSitzung(){if(!CLOUD)return true;const {data}=await sb.auth.getSession();return!!data.session&&this.hatSchluessel()},
+  async lAnmelden(email,pw){const {error}=await sb.auth.signInWithPassword({email,password:pw});if(error)throw error;await this._schluessel(email,pw)},
   async _schluessel(email,pw){
     /* Aus dem Passwort entsteht ein Schlüssel, der nur in diesem Browser bleibt. Damit wird die Namensliste verschlüsselt,
        bevor sie zum Server geht: Dort liegt nur Zeichensalat, den ohne das Passwort niemand lesen kann. */
