@@ -227,6 +227,7 @@ async function seiteLehrer(){
   try{lProfil=await db.lProfil()}catch(e){lProfil=null}
   if(lProfil?.start)return ersteAnmeldung();   // Startpasswort: erst ein eigenes festlegen, vorher werden keine Namen gesichert
   if(!lProfil)return lehrerLogin();
+  // Das gemeinsame Portal bleibt bis zur erfolgreichen Profilprüfung geschlossen.
   window.dispatchEvent(new Event("if5-teacher-authenticated"));
   if(lProfil){lsSet("if5-lprofil",{anrede:lProfil.anrede,name:lProfil.name});await namenBesitzer(lProfil.id)}
   if(db.online&&!lPlanGesendet&&lProfil?.chef){try{await db.lPlanUebertragen();lPlanGesendet=true}catch(e){toast("Stundenplan konnte nicht übertragen werden")}}
