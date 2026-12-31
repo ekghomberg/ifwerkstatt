@@ -1,6 +1,3 @@
-Warning: truncated output (original token count: 33411)
-Total output lines: 1070
-
 /* =====================================================================
    „Spielwelt“ – alle Seiten außerhalb der Stationen in einem Look (06.12.2026)
    Diese Datei ist in Informatik 5 und Informatik 7 IDENTISCH. Was sich unterscheidet, steht in APP (app.js).
@@ -505,7 +502,89 @@ function lehrerZeigen(){
         <td data-k="hin">${x.hinweis?`<span class="w-tag">${esc(x.hinweis)}</span>`:""}</td>
         <td class="c" data-k="stern"><button class="w-stern${x.stern?" an":""}" data-stern="${x.kid}|${x.sid}" title="${x.stern?"Mühe-Stern wieder wegnehmen":"Mühe-Stern geben: Note eine Stufe besser"}">⭐</button></td>
         <td class="c w-pz" data-k="pz">${x.erst!=null?`${x.erst} → `:""}${x.pz} %</td><td class="c" data-k="note">${nk(x)}</td></tr>`).join("")}</tbody></table></div>
-      <details class="w-mehr" style="margin-top:12px"><summary>So entstehen die Noten</summary><p class="w-hinweis" style="margin:8px 0 0 30px">Alle Noten nach einem Maßstab: Punkte im Verhältnis zur ganzen Station. Nicht…3411 tokens truncated…>${pix(o.x.id,18)}${esc(o.x.titel)}</span><span class="w-spb-bar"><i style="width:${Math.round(o.n/maxN*100)}%"></i></span><span class="w-spb-zahl"><b>${o.n}×</b> · ${o.kids} ${o.kids===1?"Kind":"Kinder"}</span></div>`).join("")}</div>
+      <details class="w-mehr" style="margin-top:12px"><summary>So entstehen die Noten</summary><p class="w-hinweis" style="margin:8px 0 0 30px">Alle Noten nach einem Maßstab: Punkte im Verhältnis zur ganzen Station. Nicht fertig: höchstens 2−. Wer mindestens 30 Minuten gearbeitet hat, bekommt nicht schlechter als 4 – fertig oder nicht. Nicht fertige Noten siehst nur du (gestrichelt, „vorläufig“). 5 Minuten vor Schluss pausiert die App alle angefangenen Stationen – ohne Note. ⭐ Mühe-Stern: Note eine Stufe besser. Klick auf eine Note: selbst festlegen (✎).</p></details></section>`);
+  }
+  else if(lTab==="noten"){
+    const P=PFAD(),z=stationenStand(kl),jetzt=new Set(z.filter(x=>x.auto).map(x=>x.st.id));
+    const zeile=k=>{const s=d.staende[k.id]||{},gv=gruppeVon(k),t=tierInfo(k.tier);
+      const zellen=P.map(st=>{const p=s[st.id];if(!p)return`<td class="leer">·</td>`;const pz=prozent(st,p),b=bewertung(st,p),id=APP.id(st,p);
+        if(!unfertig(p)||p.lnote)return`<td class="zelle"><button class="w-note ${noteKl(b.note)}${b.lehrer?" lehrer":""}" data-ln="${k.id}|${id}" title="${esc(st.titel)}: ${pz} %${b.lehrer?" · von dir festgelegt":""} · Klicken: Note selbst festlegen">${b.note}${b.stern?"⭐":""}</button><small>${pz} %${p.gestoppt?" · Zeit um":""}</small></td>`;
+        if(offen)return`<td class="zelle"><button class="nchip offen" data-ln="${k.id}|${id}" title="Noch nicht fertig (Teil ${(p.schritt||0)+1}). Klicken: Note selbst festlegen">${pz} %</button><small>läuft</small></td>`;
+        return`<td class="zelle"><button class="w-note vorl ${noteKl(b.note)}" data-ln="${k.id}|${id}" title="Nicht fertig: Note nach demselben Maßstab wie alle (höchstens 2−; mit mind. 30 Min. Arbeit nicht schlechter als 4). Das Kind sieht sie nicht.">${b.note}${b.stern?"⭐":""}</button><small>${inWoche(regelDerKlasse(k.klasse),P.indexOf(st))?"vorläufig":"nicht fertig"}</small></td>`}).join("");
+      const lk=(s.lernzeit||{}).karten||{},ab=Object.keys(lk).filter(n=>lk[n].am).sort();
+      return`<tr><td class="sticky"><div class="w-wer"><button class="w-wer" data-kind="${k.id}" title="${esc(t.name)}: Einstellungen">${wBild(k.tier,28)}</button>
+          <input type="text" class="vn" data-id="${k.id}" value="${esc(namen[k.id]||"")}" placeholder="${esc(t.name)} – wer?" list="dl-${esc(kl)}" aria-label="Vorname zu ${esc(t.name)}"></div></td>
+        <td>${k.besetzt?`<span class="w-tag gruen" title="angemeldet">da</span>`:""}</td>${zellen}
+        ${lzAn(kl)?`<td>${ab.length?ab.map(n=>`<span class="w-lz" title="abgegeben am ${new Date(lk[n].am).toLocaleDateString("de-DE")}">${n}</span>`).join(""):`<span class="muted">–</span>`}</td>`:""}
+        <td style="white-space:nowrap"><button class="w-mini-btn${s.profil?.leicht?" an":""}" data-leicht="${k.id}" title="${s.profil?.leicht?"Leichter Modus ist AN. Klicken zum Ausschalten.":"Leichter Modus einschalten – das Kind merkt davon nichts"}">${W_IC.blatt}</button> <button class="w-mini-btn" data-kind="${k.id}" aria-label="Mehr zu ${esc(t.name)}">⋯</button></td></tr>`};
+    const spalten=P.length+3+(lzAn(kl)?1:0);
+    const gruppen=[1,2,0].map(g=>{const ks=kinder.filter(k=>gruppeVon(k).g===g).sort((a,b)=>(namen[a.id]||"~"+a.tier).localeCompare(namen[b.id]||"~"+b.tier,"de"));if(!ks.length)return"";
+      return`<tbody>${gruppenDerKlasse(kl).length?`<tr class="w-gr"><th colspan="${spalten}">${g?esc(gruppenText(kl,g)):"Ohne Gruppe"} <span class="muted">· ${ks.length} Kinder</span></th></tr>`:""}${ks.map(zeile).join("")}</tbody>`}).join("");
+    inhalt=`<section class="w-karte"><div class="w-k-kopf"><h2>Noten & Stand · ${esc(kl)}</h2><span>Klick auf eine Note: selbst festlegen · ⋯ oder ${APP.tier}: alles zum Kind</span></div>
+      ${kinder.length?`<div class="w-tab-wrap"><table class="w-tab w-matrix"><thead><tr><th class="sticky">Kind <span style="text-transform:none;letter-spacing:0;font-weight:600">(Vorname nur bei dir)</span></th><th></th>
+        ${P.map((st,i)=>`<th class="stn${jetzt.has(st.id)?" jetzt":""}" title="${esc(st.titel)}"><span>${APP.nr(st,i)}</span></th>`).join("")}${lzAn(kl)?`<th title="Abgegebene Lernzeit-Karten">Lernzeit</th>`:""}<th></th></tr></thead>${gruppen}</table></div>
+        <datalist id="dl-${esc(kl)}">${(listen[kl]||[]).filter(n=>!kinder.some(k=>namen[k.id]===n)).map(n=>`<option value="${esc(n)}">`).join("")}</datalist>
+        ${(listen[kl]||[]).length?`<p class="w-hinweis" style="margin-top:10px">${kinder.filter(k=>namen[k.id]).length} von ${listen[kl].length} Kindern zugeordnet.${(()=>{const fehlt=listen[kl].filter(n=>!kinder.some(k=>namen[k.id]===n));return fehlt.length&&fehlt.length<=8?" Noch ohne "+APP.tier+": "+fehlt.map(esc).join(", "):""})()}</p>`:""}`
+      :`<div class="w-leer" style="padding:8px 0"><span class="w-gross">📝</span><div><h2>Noch keine Kinder in ${esc(kl)}</h2><p class="muted">Trag im Reiter „Klasse & Namen“ die Klassenliste ein, dann bekommt jedes Kind ${APP.einTier}.</p><div style="margin-top:10px"><button class="w-btn" data-tab="klasse">Zur Klassenliste</button></div></div></div>`}</section>`;
+  }
+  else if(lTab==="stationen"){
+    inhalt=`${wStationen(kl)}${statistikBlock(kl)}
+      <section class="w-karte plan"><details class="w-mehr"><summary>Lernpfad & Lehrplan – alle ${PFAD().length} Stationen mit Bezug zum Kernlehrplan NRW</summary>
+        <ol>${PFAD().map(st=>`<li><b>${esc(st.titel)}</b> <span class="w-tag grau">${KAPITEL_NAME[st.kapitel]||""}</span><br><span class="w-hinweis">${esc(st.kurz)}</span>${st.klp?`<br><span class="w-hinweis">KLP: ${esc(st.klp)}</span>`:""}</li>`).join("")}</ol>
+        <p class="w-hinweis">Jede Station ist eine Stunde (60 Min.). Was in der Woche nicht fertig wird, bleibt zu und wird nach dem Geschafften benotet (gleicher Maßstab für alle); fällt die Stunde aus, gibt es für diese Station keine Note. Der Spielplatz (ohne Note) öffnet nur mit einem + in der Station von heute.</p></details></section>`;
+  }
+  else if(lTab==="klasse"){
+    const sich=!db.online?"<b>Vorschau-Modus:</b> Alles liegt nur in diesem Browser."
+      :db.hatSchluessel()?"Jede fertige Station wird zusätzlich in ein Protokoll geschrieben, das sich nicht löschen lässt. Die Datenbank sichert sich stündlich selbst (60 Tage zurück). Eine Kopie aller Noten liegt in diesem Browser. Die Namen sehen nur du und dieses Konto: Sie werden mit deinem Passwort verschlüsselt gesichert und sind nach der Anmeldung auf jedem Gerät da. Kinder sehen nur "+APP.tiere+"."+(namenStand==="fehler"?" <b>Die Sicherung hat gerade nicht geklappt.</b>":"")
+      :"<b>Melde dich einmal ab und wieder an</b>, dann werden die Namen verschlüsselt bei deinem Konto gesichert. Bis dahin liegen sie nur in diesem Browser.";
+    const wartet=(listen[kl]||[]).filter(n=>!kinder.some(k=>namen[k.id]===n));
+    const sortName=k=>namen[k.id]||"\uffff"+tierInfo(k.tier).name;
+    const kidsS=[...kinder].sort((a,b)=>sortName(a).localeCompare(sortName(b),"de"));
+    inhalt=`<div class="w-zwei"><section class="w-karte"><div class="w-k-kopf"><h2>${APP.klasse} ${esc(kl)}</h2><span>${kinder.length} ${kinder.length===1?"Kind":"Kinder"}</span></div>
+        ${kinder.length?`<div class="w-kwerk"><input class="w-feld w-suche" id="ksuche" type="search" placeholder="Kind suchen" autocomplete="off"><button class="w-btn klein" id="kplus">＋ Kind</button><button class="w-btn zwei klein" id="klisteauf">Mehrere eintragen</button></div>`:""}
+        ${wartet.length?`<div class="w-meldung gelb w-wartet"><span><b>${wartet.length} ${wartet.length===1?"Name wartet":"Namen warten"} noch auf ${APP.einTier}:</b> ${wartet.slice(0,6).map(esc).join(", ")}${wartet.length>6?" …":""}</span><button class="w-btn klein" id="zuteilen">Jetzt zuteilen</button></div>`:""}
+        ${kinder.length?`<div class="w-kinder" id="kgrid">${(hatGr=>kidsS.map(k=>{const t=tierInfo(k.tier),n=namen[k.id],gv=gruppeVon(k);
+            return`<button class="w-kind${n?"":" ohne"}" data-kind="${k.id}" data-such="${esc(((n||"")+" "+t.name).toLowerCase())}"><span class="w-kbild">${wBild(k.tier,40)}${k.besetzt?`<i class="w-da" title="gerade angemeldet"></i>`:""}</span><span class="w-ktext"><b>${n?esc(n):"ohne Namen"}</b><small>${esc(t.name)}</small></span>${gv.g?`<em class="w-grp g${gv.g}" title="Gruppe ${gv.g}"><small>Gruppe</small>${gv.g}</em>`:hatGr?`<em class="w-grp g0" title="noch keine Gruppe"><small>Gruppe</small>–</em>`:""}</button>`}).join(""))(kidsS.some(k=>gruppeVon(k).g))}</div>
+          <p class="w-hinweis" style="margin-top:10px">Tippe auf ein Kind: Namen ändern, Gruppe, leichter Modus oder löschen. Die Namen sieht nur dein Lehrer-Konto, die Kinder sehen nur ${APP.tiere}.</p>`
+        :`<div class="w-leer" style="padding:18px 0"><div><h2>Noch keine Kinder in ${esc(kl)}</h2><p class="muted">Tipp die Namen ein oder zieh eine Excel-Liste hinein. Jedes Kind bekommt automatisch ${APP.einTier}.</p>
+            <div style="margin-top:12px"><button class="w-btn" id="klisteauf">Kinder eintragen</button></div></div></div>`}
+      </section>
+      <div class="w-spalte">
+        <section class="w-karte"><div class="w-k-kopf"><h2>Unterricht</h2><button class="w-btn zwei klein" id="kaendern2">ändern</button></div><p>${esc(unterrichtText(kl))}</p>
+          <p class="w-hinweis" style="margin-top:6px">Anmelden geht ${PUFFER} Minuten vor Beginn, ${STOPP_MIN} Minuten vor Ende stoppt die Station automatisch. Ferien rechnet die App selbst heraus.</p></section>
+        <section class="w-karte"><h2 style="margin-bottom:10px">Drucken</h2><div class="w-aktionen">
+          <button class="w-aktion" id="druck" ${kinder.length?"":"disabled"}><span>${W_IC.karte}</span><span>Kärtchen als PDF<small>${APP.tiere} für ${esc(kl)} zum Ausschneiden</small></span></button>
+          <button class="w-aktion" id="spick" ${kinder.length?"":"disabled"}><span>${W_IC.liste}</span><span>Spickliste<small>welches Kind welches ${APP.tier} hat</small></span></button>
+          <button class="w-aktion" id="berichte" ${kinder.length?"":"disabled"}><span>${W_IC.bericht}</span><span>Lernberichte<small>eine Seite pro Kind</small></span></button></div></section>
+        <section class="w-karte"><h2 style="margin-bottom:10px">Sichern</h2><div class="w-aktionen">
+          <button class="w-aktion haupt" id="notfall"><span>${W_IC.runter}</span><span>Notfall-Datei<small>alle Noten als Tabelle (Excel)</small></span></button>
+          <button class="w-aktion" id="sichern"><span>${W_IC.speichern}</span><span>Namensliste sichern<small>als Datei</small></span></button>
+          <label class="w-aktion" style="cursor:pointer"><span>${W_IC.ordner}</span><span>Namensliste laden<small>aus einer Datei</small></span><input type="file" id="laden" accept=".json" hidden></label></div>
+          <p class="w-hinweis" style="margin-top:10px">${sich}</p></section>
+      </div></div>`;
+  }
+  else if(lTab==="spiele"){
+    lsSet(APP.pre+"-kfl-offen",true);
+    const mitSt=[],leicht=[],lehrerN=[];
+    kinder.forEach(k=>{const s=d.staende[k.id]||{};if(s.profil?.leicht)leicht.push(k);
+      PFAD().forEach(st=>{const p=s[st.id];if(!p)return;if(p.stern)mitSt.push([k,st]);if(p.lnote)lehrerN.push([k,st])})});
+    const wer=k=>`<button class="w-tag blau" style="border:0;cursor:pointer" data-kind="${k.id}">${esc(namen[k.id]||tierInfo(k.tier).name)}</button>`;
+    const mit=kinder.filter(k=>d.staende[k.id]?.spielplatz?.spiele),SP=SPIELE();
+    const zahl=(ic,kl_,n,t,txt,leute)=>`<div class="w-bel"><span class="w-bel-ic ${kl_}">${ic}</span><div><b><em>${n}</em> ${t}</b><small>${txt}</small>${leute&&leute.length?`<div class="w-bel-leute">${leute.map(wer).join("")}</div>`:""}</div></div>`;
+    /* Spielplatz-Statistik lesbar: pro Spiel ein Balken (wie oft gespielt, wie viele Kinder), darunter wer am meisten spielt */
+    const proSpiel=SP.map(x=>{let n=0,kids=0;mit.forEach(k=>{const g=d.staende[k.id].spielplatz.spiele[x.id];if(g){n+=g.n||0;kids++}});return{x,n,kids}}).sort((a,b)=>b.n-a.n);
+    const maxN=Math.max(1,...proSpiel.map(o=>o.n));
+    const proKind=mit.map(k=>{const sp=d.staende[k.id].spielplatz.spiele;let ms=0,n=0,lieb=null;Object.entries(sp).forEach(([id,g])=>{ms+=g.ms||0;n+=g.n||0;if(!lieb||(g.n||0)>(sp[lieb].n||0))lieb=id});return{k,min:Math.round(ms/60000),n,lieb:SP.find(x=>x.id===lieb)}}).sort((a,b)=>b.min-a.min||b.n-a.n);
+    inhalt=`<div class="w-zwei">${typeof kampfLehrerBox==="function"?`<section class="w-karte"><div class="w-k-kopf"><h2 class="w-kopf-ic"><span class="w-kic kampf">${KPZ_SCHWERTER?KPZ_SCHWERTER(24):""}</span>Zufallskämpfe</h2><span class="w-zusatz">ohne Note, nur Abzeichen</span></div>${kampfLehrerBox(kl)}</section>`:""}
+      <div class="w-spalte"><section class="w-karte"><div class="w-k-kopf"><h2>Belohnungen & Hilfen in ${esc(kl)}</h2></div>
+        <div class="w-bel-raster">
+          ${zahl(W_IC.stern,"stern",mitSt.length,mitSt.length===1?"Mühe-Stern":"Mühe-Sterne","Hebt die Note einer Station um eine Stufe. Vergeben im Reiter „Heute“.",[...new Set(mitSt.map(([k])=>k))])}
+          ${zahl(W_IC.blatt,"leicht",leicht.length,"im leichten Modus","Weniger Runden, mehr Zeit, mehr Hilfe. Schalten im Kind-Fenster.",leicht)}
+          ${zahl(W_IC.stift,"note",lehrerN.length,lehrerN.length===1?"eigene Note":"eigene Noten","Von dir festgelegt, ersetzt die Note der App. Note antippen zum Ändern.",null)}
+          ${zahl(W_IC.spiel,"spiel",mit.length,mit.length===1?"Kind war auf dem Spielplatz":"Kinder waren auf dem Spielplatz","Öffnet erst, wenn die Station von heute mit + geschafft ist. Ohne Note.",null)}
+        </div></section>
+        ${mit.length&&SP.length?`<section class="w-karte"><div class="w-k-kopf"><h2>Spielplatz-Statistik</h2><span class="w-zusatz">nur zur Info</span></div>
+          <div class="w-sp-balken">${proSpiel.filter(o=>o.n).map(o=>`<div class="w-spb"><span class="w-spb-name">${pix(o.x.id,18)}${esc(o.x.titel)}</span><span class="w-spb-bar"><i style="width:${Math.round(o.n/maxN*100)}%"></i></span><span class="w-spb-zahl"><b>${o.n}×</b> · ${o.kids} ${o.kids===1?"Kind":"Kinder"}</span></div>`).join("")}</div>
           <h3 class="w-sp-h">Wer spielt am meisten?</h3>
           <div class="w-sp-kinder">${proKind.slice(0,8).map(o=>`<button class="w-sp-kind" data-kind="${o.k.id}">${wBild(o.k.tier,28)}<span><b>${esc(namen[o.k.id]||tierInfo(o.k.tier).name)}</b><small>${o.n}× gespielt${o.lieb?` · am liebsten ${esc(o.lieb.titel)}`:""}</small></span><em>${o.min} Min.</em></button>`).join("")}</div></section>`:""}
       </div></div>`;
