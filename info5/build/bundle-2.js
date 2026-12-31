@@ -1779,6 +1779,9 @@ function agentArtIcon(art){const a=String(art||"").toLowerCase();
    Ablauf: kampfStart → Ansage (… FORDERT DICH HERAUS!) → 3-2-1-LOS → Spiel → Sieg/Niederlage → zurück zur Aufgabe.
    Die Aufgabe darunter bleibt unangetastet (kein Neuzeichnen), „Weiter“ zählt während des Kampfs nicht herunter. */
 const KAMPF={an:false,takt:"normal",bereitBis:0,aktiv:null,letzte:null,fehlerBis:0,vsTeile:0,vsLetzt:0};
+/* Die Quellseite enthält nicht die benötigten Multiplayer-RPC-Migrationen. Bis diese separat ergänzt sind,
+   laufen Zufallskämpfe und Herausfordern lokal gegen den COM statt mit fehlerhaften Serveraufrufen. */
+const KAMPF_NETZ=false;
 const KAMPF_ARTEN={
   sprint:{titel:"TIPP-RENNEN",ic:"⌨️",regel:"Tippe schneller als dein Gegner!",farbe:"#7a5af5",dauer:50},
   klinge:{titel:"KLINGEN-WIRBEL",ic:"⚔️",regel:"Wisch durch die Kristalle. Keine Viren!",farbe:"#19b48f",dauer:40},
@@ -1809,7 +1812,7 @@ const comStufeSetzen=sieg=>lsSet("if5-com",Math.max(0,Math.min(6,comStufe()+(sie
 /* ---- Auslöser: ein Teil ist geschafft ---- */
 function kampfTeilGeschafft(){
   if(KAMPF.aktiv)return;
-  if(VS){   // Lehrer-Vorschau „Durchspielen“: ab und zu ein Kampf gegen den COM, damit man ihn testen kann
+  if(VS||!KAMPF_NETZ){   // Vorschau bzw. lokale Info5-Fassung: Kampf gegen den COM auf diesem Gerät
     const r=kampfRegelLokal();if(!r.an)return;
     KAMPF.vsTeile++;const n=KAMPF.vsTeile-KAMPF.vsLetzt,p={selten:.15,normal:.3,viel:.5}[r.takt]||.3;
     if(n>=2&&(Math.random()<p||n>=({selten:7,normal:4,viel:2}[r.takt]||4))){KAMPF.vsLetzt=KAMPF.vsTeile;setTimeout(()=>kampfCom(),1900)}
@@ -1843,7 +1846,7 @@ async function kampfPuls(){
   }catch(e){KAMPF.fehlerBis=Date.now()+5*60000}   // Datenbank-Teil fehlt noch o. Ä.: 5 Minuten Ruhe
   finally{kampfPulsLaeuft=false}
 }
-setInterval(()=>{if(sitzung&&!VS&&!document.hidden)kampfPuls()},5000);
+setInterval(()=>{if(KAMPF_NETZ&&sitzung&&!VS&&!document.hidden)kampfPuls()},5000);
 
 /* ---- Kampf gegen den COM (Vorschau, Lehrer-Test) ---- */
 function kampfCom(art,ich){
@@ -3226,7 +3229,7 @@ const abzStand=()=>({kaempfe:0,siege:0,boss:0,blitz:0,prompt:0,a:{},...(lsGet(ab
 const abzOffen=s=>KAMPF_ABZ.filter(b=>b.ok(s)).map(b=>b.id);
 const abzBild=(b,px=64,zu)=>`<span class="abz-bild${zu?" zu":""}" style="--af:${b.f};--ap:${px}px">${kampfIc(b.ic,Math.round(px*.62))}</span>`;
 /* Server-Abgleich: nimmt jeweils den besseren Wert (falls die Datenbank-Ergänzung noch fehlt, bleibt es lokal) */
-async function abzSync(s){if(!sitzung||!db.online||!sb||VS||KAMPF.abzFehlt)return s;
+async function abzSync(s){if(!KAMPF_NETZ||!sitzung||!db.online||!sb||VS||KAMPF.abzFehlt)return s;
   try{const {data,error}=await sb.rpc("kampf_abzeichen",{p_token:sitzung.token,p_daten:s});if(error){KAMPF.abzFehlt=true;return s}
     if(data&&typeof data==="object"){const m=abzMisch(s,data);lsSet(abzSchluessel(),m);return m}}catch(e){}return s}
 function abzMisch(a,b){const m={...a};for(const k of["kaempfe","siege","boss","prompt"])m[k]=Math.max(+a[k]||0,+b[k]||0);
@@ -3263,14 +3266,14 @@ function kampfPlatzKarte(offen,mini){
     <span class="kpz-txt"><b>Herausfordern</b><small id="kpz-info">${VS?"Vorschau: gegen den COM":offen?"Wer ist gerade da?":"Erst nach deiner Station"}</small></span><span class="kpz-figs" id="kpz-figs"></span></button></section>`}
 function kampfPlatzAktiv(offen){
   const k=$("#kpz");if(!k)return;PLATZ.offen=!!offen;
-  $("#kpz-auf").onclick=()=>kampfPlatzDialog();
+  $("#kpz-auf").onclick=()=>KAMPF_NETZ?kampfPlatzDialog():kampfCom();
   clearInterval(PLATZ.timer);
-  if(VS)return;
+  if(VS||!KAMPF_NETZ)return;
   const lauf=()=>{if(!$("#kpz")){clearInterval(PLATZ.timer);kampfPlatzPuls(false);return}if(!document.hidden)kampfPlatzPuls(PLATZ.offen)};
   PLATZ.timer=setInterval(lauf,2500);lauf();
 }
 async function kampfPlatzPuls(da){
-  if(!sitzung||!db.online||!sb||PLATZ.laeuft||PLATZ.fehlt)return;PLATZ.laeuft=true;
+  if(!KAMPF_NETZ||!sitzung||!db.online||!sb||PLATZ.laeuft||PLATZ.fehlt)return;PLATZ.laeuft=true;
   try{const {data,error}=await sb.rpc("kampf_platz",{p_token:sitzung.token,p_da:!!da&&!KAMPF.aktiv,p_arten:kampfDuelle().slice(0,12)});
     if(error){PLATZ.fehlt=true;const k=$("#kpz");if(k)k.hidden=true;return}
     PLATZ.an=!!data?.an;PLATZ.liste=data?.liste||[];
@@ -3345,12 +3348,12 @@ function kampfFrage(f){PLATZ.frageId=f.id;kampfFrageZu();kampfPlatzZu();
 let kampfLRegel=null,kampfLFehlt=false;
 const KAMPF_TAKT={selten:"Selten (≈1 pro Stunde)",normal:"Normal (≈2–3 pro Stunde)",viel:"Viel (≈5 pro Stunde)"};
 function kampfLehrerBox(kl){
-  const r=kampfLRegel&&kampfLRegel.klasse===kl?kampfLRegel:db.online?{klasse:kl,an:false,takt:"normal",arten:{sprint:true,klinge:true,boss:true}}:{klasse:kl,...kampfRegelLokal()};
+  const r=kampfLRegel&&kampfLRegel.klasse===kl?kampfLRegel:db.online&&KAMPF_NETZ?{klasse:kl,an:false,takt:"normal",arten:{sprint:true,klinge:true,boss:true}}:{klasse:kl,...kampfRegelLokal()};
   const nm=t=>t.charAt(0)+t.slice(1).toLowerCase().replace(/-(.)/g,(m,c)=>"-"+c.toUpperCase());
   const art=(a,x)=>`<label class="kfl-art" style="--f:${x.farbe||"#f2643b"}"><input type="checkbox" data-art="${a}" ${r.arten?.[a]!==false?"checked":""}><i></i>${nm(x.titel)}</label>`;
   /* 07.12.2026 neu gestaltet: Schalter oben, Spielarten als Farb-Chips, Aktionen mit Symbolen, Test gegen den COM klein unten */
   return`<details class="block kfl kfl2" id="kfl" open><summary><h2 style="display:inline">Zufallskämpfe</h2> <span class="chip ${r.an?"good":""}">${r.an?"an":"aus"}</span></summary>
-    ${kampfLFehlt?`<div class="msg no" style="margin-top:10px">Die Datenbank-Ergänzung fehlt noch. Öffne Supabase → SQL-Editor und führe die Datei <b>supabase/2026-12-05-kaempfe.sql</b> aus. Bis dahin gibt es Kämpfe nur in der Vorschau (gegen den COM).</div>`:""}
+    ${!KAMPF_NETZ?`<div class="msg no" style="margin-top:10px">Zufallskämpfe und Herausfordern laufen auf diesem Gerät gegen den COM. Live-Duelle zwischen Geräten sind nicht aktiv.</div>`:kampfLFehlt?`<div class="msg no" style="margin-top:10px">Die Datenbank-Ergänzung fehlt noch. Bis dahin gibt es Kämpfe nur in der Vorschau (gegen den COM).</div>`:""}
     <p class="kfl-intro">Nach einem geschafften Teil kann ein kurzer Kampf aufpoppen (30–80 Sekunden): Duell oder alle gegen einen Boss. Ohne Note, kein Chat. Nie in den ersten 10 und letzten 5 Minuten.</p>
     <div class="kfl-schalt${r.an?" an":""}"><button class="kfl-an" id="kfl-an" role="switch" aria-checked="${!!r.an}"><i></i><span><b>${r.an?"Kämpfe sind an":"Kämpfe sind aus"}</b><small>${r.an?"Tippen zum Ausschalten":"Tippen zum Einschalten"}</small></span></button>
       <label class="kfl-takt"><small>Wie oft?</small><select id="kfl-takt" aria-label="Wie oft">${Object.entries(KAMPF_TAKT).map(([k,t])=>`<option value="${k}" ${r.takt===k?"selected":""}>${t}</option>`).join("")}</select></label></div>
@@ -3359,14 +3362,16 @@ function kampfLehrerBox(kl){
     <h3 class="kfl-h">Spielhalle <small>(nur Herausfordern, erst nach der Stunde)</small></h3>
     <div class="kfl-arten">${Object.entries(KAMPF_ARTEN).filter(([,x])=>x.halle).map(([a,x])=>art(a,x)).join("")}</div>
     <label class="kfl-art kfl-platz" style="--f:#6b34c4"><input type="checkbox" data-art="platz" ${r.arten?.platz!==false?"checked":""}><i></i>Herausfordern auf dem Spielplatz<small>nach geschaffter Station</small></label>
-    <h3 class="kfl-h">Jetzt sofort</h3>
-    <div class="kfl-jetzt"><button class="kfl-akt boss" id="kfl-boss" ${db.online?"":"disabled"}><span>${KFL_IC.boss}</span><b>Boss für alle</b><small>alle Angemeldeten kämpfen zusammen</small></button>
-      <button class="kfl-akt stopp" id="kfl-stopp" ${db.online?"":"disabled"}><span>${KFL_IC.stopp}</span><b>Alle Kämpfe stoppen</b><small>laufende Kämpfe enden sofort</small></button></div>
+      <h3 class="kfl-h">Jetzt sofort</h3>
+    <div class="kfl-jetzt"><button class="kfl-akt boss" id="kfl-boss" ${KAMPF_NETZ?"":"disabled"}><span>${KFL_IC.boss}</span><b>Boss für alle</b><small>alle Angemeldeten kämpfen zusammen</small></button>
+      <button class="kfl-akt stopp" id="kfl-stopp" ${KAMPF_NETZ?"":"disabled"}><span>${KFL_IC.stopp}</span><b>Alle Kämpfe stoppen</b><small>laufende Kämpfe enden sofort</small></button></div>
     <div class="kfl-test-box"><span>Selbst ausprobieren gegen den COM:</span>${Object.entries(KAMPF_ARTEN).map(([a,x])=>`<button class="kfl-test" data-test="${a}" style="--f:${x.farbe||"#f2643b"}">${nm(x.titel)}</button>`).join("")}</div>
     <div id="kfl-live" class="kfl-live"></div></details>`}
 const KFL_IC={boss:'<svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true"><path d="M6 14a10 10 0 0 1 20 0v6l-3 3-3-2-4 3-4-3-3 2-3-3z" fill="#8a5bd6" stroke="#1f2340" stroke-width="2" stroke-linejoin="round"/><path d="M8 8L5 3l6 3M24 8l3-5-6 3" fill="#ffc531" stroke="#1f2340" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="14" r="2.6" fill="#fff"/><circle cx="20" cy="14" r="2.6" fill="#fff"/><circle cx="12.5" cy="14.5" r="1.2" fill="#1f2340"/><circle cx="19.5" cy="14.5" r="1.2" fill="#1f2340"/></svg>',
   stopp:'<svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true"><path d="M11 3h10l8 8v10l-8 8H11l-8-8V11z" fill="#e5482c" stroke="#1f2340" stroke-width="2" stroke-linejoin="round"/><rect x="10" y="14" width="12" height="4" rx="1.5" fill="#fff"/></svg>'};
-async function kampfLehrerLaden(kl){if(!db.online||!sb)return;
+async function kampfLehrerLaden(kl){if(!db.online||!sb||!KAMPF_NETZ){
+  const neu={klasse:kl,...kampfRegelLokal()},anders=JSON.stringify(neu)!==JSON.stringify(kampfLRegel)||kampfLFehlt;
+  kampfLRegel=neu;kampfLFehlt=false;if(anders){const b=$("#kfl");if(b){b.outerHTML=kampfLehrerBox(kl);kampfLehrerAktiv(kl,true)}}return}
   try{const {data,error}=await sb.from("kampf_regel").select("*").eq("klasse",kl).maybeSingle();if(error)throw error;
     const neu=data||{klasse:kl,an:false,takt:"normal",arten:{sprint:true,klinge:true,boss:true}};
     const anders=JSON.stringify(neu)!==JSON.stringify(kampfLRegel)||kampfLFehlt;kampfLRegel=neu;kampfLFehlt=false;
@@ -3377,7 +3382,7 @@ async function kampfLehrerLaden(kl){if(!db.online||!sb)return;
       live.innerHTML=`<b>Heute ${kf.length} ${kf.length===1?"Kampf":"Kämpfe"}</b>${lauf.length?" · Gerade: "+lauf.map(k=>`${esc((KAMPF_ARTEN[k.art]?.titel)||"")}: ${(k.teilnehmer||[]).map(t=>esc(tierInfo(t.tier).name)).join(k.art==="boss"?", ":" gegen ")}`).join(" · "):""}`}
   }catch(e){if(!kampfLFehlt){kampfLFehlt=true;const b=$("#kfl");if(b){b.outerHTML=kampfLehrerBox(kl);kampfLehrerAktiv(kl,true)}}}}
 async function kampfRegelSpeichern(kl,aend){
-  if(!db.online){lsSet("if5-kampfregel",{...kampfRegelLokal(),...aend});const b=$("#kfl");if(b){b.outerHTML=kampfLehrerBox(kl);kampfLehrerAktiv(kl,true)}return}
+  if(!db.online||!KAMPF_NETZ){lsSet("if5-kampfregel",{...kampfRegelLokal(),...aend});const b=$("#kfl");if(b){b.outerHTML=kampfLehrerBox(kl);kampfLehrerAktiv(kl,true)}return}
   const r={...(kampfLRegel||{klasse:kl,an:false,takt:"normal",arten:{sprint:true,klinge:true,boss:true}}),...aend,klasse:kl};
   try{const {error}=await sb.from("kampf_regel").upsert({klasse:kl,an:r.an,takt:r.takt,arten:r.arten,geaendert:new Date().toISOString()});if(error)throw error;
     kampfLRegel=null;await kampfLehrerLaden(kl);toast(aend.an===true?"Kämpfe sind an.":aend.an===false?"Kämpfe sind aus.":"Gespeichert.")}
