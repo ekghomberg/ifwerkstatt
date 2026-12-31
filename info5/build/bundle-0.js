@@ -6,7 +6,7 @@
    Lehrkraft (#lehrer): Stände sehen, Vornamen zuordnen (nur lokal), Klassen von Hand öffnen/schließen.
    Neue Stunde = neue Datei in src/stationen/ (siehe README).
    ===================================================================== */
-const VERSION="2f7b504096";
+const VERSION="da98246301";
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const $=q=>document.querySelector(q);
 const lsGet=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
@@ -227,6 +227,8 @@ const db={
         sb.from("info5_releases").select("*"),alle(()=>sb.from("info5_completions").select("*").order("fertig_am").order("id")),sb.from("info5_classes").select("klasse,modus,start,stationen")]);
       const sp=await sb.from("info5_schedule").select("klasse,tag,von,min,gruppe");
       if(rg.error)throw rg.error;if(sp.error)throw sp.error;
+      const lk=lsGet("if5-lprofil")||{};
+      const klassenMitLehrkraft=(rg.data||[]).map(r=>({...r,lk:{anrede:lk.anrede||"",name:lk.name||""}}));
       const regeln={};rg.data.forEach(r=>regeln[r.klasse]={modus:r.modus,start:r.start,stationen:r.stationen||{}});
       /* Die Datenbank teilt sich Info5 mit Info7: Kurse „WP…“ gehören zu Info7 und bleiben hier unsichtbar */
       for(const kl of Object.keys(regeln))if(!IF5_KLASSE(kl))delete regeln[kl];
@@ -238,7 +240,7 @@ const db={
       const staende={};s.data.forEach(r=>{(staende[r.kind_id]=staende[r.kind_id]||{})[r.station]=r.prog});
       const freigaben={};f.data.forEach(r=>freigaben[r.klasse]={offen_bis:r.offen_bis?new Date(r.offen_bis).getTime():0,zu_bis:r.zu_bis?new Date(r.zu_bis).getTime():0});
       return{kinder:k.data.map(r=>({id:r.id,klasse:r.klasse,tier:r.tier,gruppe:r.gruppe||null,
-        besetzt:!!(r.token&&Date.now()-new Date(r.aktiv_seit).getTime()<MIN75),aktiv:r.aktiv_seit?new Date(r.aktiv_seit).getTime():0})),staende,freigaben,regeln,plan,abschluesse:a.error?[]:a.data};
+        besetzt:!!(r.token&&Date.now()-new Date(r.aktiv_seit).getTime()<MIN75),aktiv:r.aktiv_seit?new Date(r.aktiv_seit).getTime():0})),staende,freigaben,regeln,plan:nurIF5Plan({klassen:klassenMitLehrkraft,plan:sp.data}),abschluesse:a.error?[]:a.data};
     }
     const d=vdb.lesen();
     return{kinder:d.kinder.map(k=>({...k,besetzt:vBesetzt(k)})),staende:d.staende,freigaben:d.freigaben,regeln:d.klassen,
