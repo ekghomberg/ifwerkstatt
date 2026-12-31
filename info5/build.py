@@ -35,6 +35,38 @@ def page(pref='',teacher=False):
     title='Informatik 5 · Lehrkraft' if teacher else 'Informatik 5'
     manifest='manifest-lehrer.webmanifest' if teacher else 'manifest.webmanifest'
     tags='\n'.join(f'<script src="{pref}{x}?v={VER}"></script>' for x in bundles)
+    portal_head='''<style>
+.portal-header{position:sticky;top:0;z-index:100;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:10px clamp(14px,3vw,30px);background:#163b52;color:#fff;box-shadow:0 2px 12px rgba(17,45,62,.16)}
+.portal-brand{display:flex;align-items:center;gap:11px;min-width:170px}.portal-mark{display:grid;place-items:center;width:39px;height:39px;border-radius:12px;background:#d9ecf4;color:#163b52;font:750 15px system-ui,sans-serif;letter-spacing:-.04em}.portal-brand strong{display:block;font:700 17px/1.1 system-ui,sans-serif}.portal-brand small{display:block;margin-top:3px;color:#d4e4eb;font:500 11px/1.2 system-ui,sans-serif;letter-spacing:.04em}
+.portal-controls{display:flex;align-items:center;gap:7px;flex-wrap:wrap;justify-content:flex-end}.portal-tab,.portal-logout{min-height:40px;padding:9px 14px;border:1px solid rgba(255,255,255,.32);border-radius:11px;background:transparent;color:#fff;font:650 14px system-ui,sans-serif;cursor:pointer}.portal-tab[aria-selected="true"]{background:#fff;color:#163b52;border-color:#fff}.portal-logout{margin-left:5px;border-color:#f1d8d1;color:#fff1ed}.portal-tab:focus-visible,.portal-logout:focus-visible{outline:3px solid #ffd873;outline-offset:2px}
+#app{min-height:calc(100vh - 60px)}.portal-first{padding:0;background:#f4f7f8}.portal-first iframe{display:block;width:100%;height:calc(100vh - 60px);height:calc(100dvh - 60px);min-height:620px;border:0;background:#f4f7f8}
+@media(max-width:620px){.portal-header{align-items:flex-start;flex-direction:column;gap:9px;padding:10px 12px}.portal-controls{width:100%;justify-content:stretch}.portal-tab{flex:1;padding:8px 9px;font-size:13px}.portal-logout{margin-left:0}.portal-first iframe{min-height:calc(100svh - 105px)}}
+</style>'''
+    portal_body='''<header class="portal-header" aria-label="Lehrkräfteportal">
+<div class="portal-brand"><span class="portal-mark" aria-hidden="true">EK</span><div><strong>Lehrkräfteportal</strong><small>INFORMATIK · KLASSE 5</small></div></div>
+<nav class="portal-controls" id="portalControls" role="tablist" aria-label="Reihe auswählen" hidden>
+<button type="button" class="portal-tab" id="portalInfo5" role="tab" aria-controls="app" aria-selected="true">Info 5</button>
+<button type="button" class="portal-tab" id="portalErste" role="tab" aria-controls="firstSeriesPanel" aria-selected="false">Meine erste Reihe</button>
+<button type="button" class="portal-logout" id="portalLogout">Abmelden</button>
+</nav>
+</header>'''
+    portal_first='''<section class="portal-first" id="firstSeriesPanel" hidden aria-label="Lehrkräfteansicht Meine erste Reihe"><iframe id="firstSeriesFrame" title="Lehrkräfteansicht Meine erste Reihe" loading="lazy"></iframe></section>'''
+    portal_script='''<script>
+(()=>{
+  const controls=document.getElementById("portalControls"),app=document.getElementById("app"),panel=document.getElementById("firstSeriesPanel"),frame=document.getElementById("firstSeriesFrame"),info5=document.getElementById("portalInfo5"),erste=document.getElementById("portalErste");
+  if(!controls)return;
+  let reloading=false;
+  function show(which){const old=which==="erste";app.hidden=old;panel.hidden=!old;info5.setAttribute("aria-selected",String(!old));erste.setAttribute("aria-selected",String(old));if(old&&!frame.dataset.loaded){frame.src="../../?reihe=erste";frame.dataset.loaded="1"}const hash=old?"#erste":"#info5";if(location.hash!==hash)history.replaceState(null,"",location.pathname+location.search+hash)}
+  function authenticated(){controls.hidden=false;if(location.hash==="#erste")show("erste");else show("info5")}
+  function loggedOut(){if(reloading)return;reloading=true;controls.hidden=true;frame.src="about:blank";panel.hidden=true;app.hidden=false;setTimeout(()=>location.reload(),0)}
+  info5.addEventListener("click",()=>show("info5"));erste.addEventListener("click",()=>show("erste"));
+  document.getElementById("portalLogout").addEventListener("click",async()=>{try{await db.lAbmelden()}catch(e){alert("Abmelden war gerade nicht möglich. Bitte versuche es noch einmal.");return}loggedOut()});
+  window.addEventListener("if5-teacher-authenticated",authenticated);window.addEventListener("if5-teacher-logged-out",loggedOut);
+  window.addEventListener("storage",e=>{if(e.key==="sb-dvlvqtegkiqcrrryvptf-auth-token"&&!e.newValue)loggedOut()});
+  window.addEventListener("hashchange",()=>{if(!controls.hidden)show(location.hash==="#erste"?"erste":"info5")});
+})();
+</script>'''
+    if not teacher: portal_head=portal_body=portal_first=portal_script=''
     return f'''<!doctype html>
 <html lang="de">
 <head>
@@ -49,9 +81,13 @@ def page(pref='',teacher=False):
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="{title}">
 <link rel="stylesheet" href="{pref}build/styles.css?v={VER}">
+{portal_head}
 </head>
 <body>
+{portal_body}
 <main id="app"></main>
+{portal_first}
+{portal_script}
 <script src="{pref}vendor/supabase.js"></script>
 {tags}
 </body>
