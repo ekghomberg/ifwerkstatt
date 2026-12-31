@@ -6,7 +6,7 @@
    Lehrkraft (#lehrer): Stände sehen, Vornamen zuordnen (nur lokal), Klassen von Hand öffnen/schließen.
    Neue Stunde = neue Datei in src/stationen/ (siehe README).
    ===================================================================== */
-const VERSION="da98246301";
+const VERSION="2fdd8c770e";
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const $=q=>document.querySelector(q);
 const lsGet=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
@@ -179,8 +179,8 @@ const db={
   },
 
   /* --- Lehrkraft --- */
-  async lSitzung(){if(!CLOUD)return true;const {data}=await sb.auth.getSession();return!!data.session},
-  async lAnmelden(email,pw){const {error}=await sb.auth.signInWithPassword({email,password:pw});if(error)throw error;await this._schluessel(email,pw)},
+  async lSitzung(){if(!CLOUD){window.dispatchEvent(new Event("if5-teacher-authenticated"));return true}const {data}=await sb.auth.getSession();const ok=!!data.session&&this.hatSchluessel();if(ok)window.dispatchEvent(new Event("if5-teacher-authenticated"));return ok},
+  async lAnmelden(email,pw){const {error}=await sb.auth.signInWithPassword({email,password:pw});if(error)throw error;await this._schluessel(email,pw);window.dispatchEvent(new Event("if5-teacher-authenticated"))},
   async _schluessel(email,pw){
     /* Aus dem Passwort entsteht ein Schlüssel, der nur in diesem Browser bleibt. Damit wird die Namensliste verschlüsselt,
        bevor sie zum Server geht: Dort liegt nur Zeichensalat, den ohne das Passwort niemand lesen kann. */
@@ -208,7 +208,7 @@ const db={
     const alles=new Uint8Array(12+geh.length);alles.set(iv);alles.set(geh,12);let s="";alles.forEach(b=>s+=String.fromCharCode(b));
     const {error}=await sb.from("info5_teacher_vault").upsert({user_id:u.user.id,inhalt:btoa(s),geaendert:new Date().toISOString()});if(error)throw error;return true;
   },
-  async lAbmelden(){if(CLOUD)await sb.auth.signOut();localStorage.removeItem("if5-schluessel")},
+  async lAbmelden(){if(CLOUD)await sb.auth.signOut();localStorage.removeItem("if5-schluessel");window.dispatchEvent(new Event("if5-teacher-logged-out"))},
   /* Ferien aus src/app.js zum Server bringen (beim Öffnen der Lehrer-Ansicht). Den Stundenplan pflegt jede Lehrkraft selbst.
      Seit 29.12.2026 nur die Leitung und nur, wenn sich etwas geändert hat (sonst wären die Ferien kurz leer). */
   async lPlanUebertragen(){
