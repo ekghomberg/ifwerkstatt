@@ -132,8 +132,8 @@ const db={
   },
 
   /* --- Lehrkraft --- */
-  async lSitzung(){if(!CLOUD){window.dispatchEvent(new Event("if5-teacher-authenticated"));return true}const {data}=await sb.auth.getSession();const ok=!!data.session&&this.hatSchluessel();if(ok)window.dispatchEvent(new Event("if5-teacher-authenticated"));return ok},
-  async lAnmelden(email,pw){const {error}=await sb.auth.signInWithPassword({email,password:pw});if(error)throw error;await this._schluessel(email,pw);window.dispatchEvent(new Event("if5-teacher-authenticated"))},
+  async lSitzung(){if(!CLOUD)return true;const {data}=await sb.auth.getSession();return!!data.session&&this.hatSchluessel()},
+  async lAnmelden(email,pw){const {error}=await sb.auth.signInWithPassword({email,password:pw});if(error)throw error;await this._schluessel(email,pw)},
   async _schluessel(email,pw){
     /* Aus dem Passwort entsteht ein Schlüssel, der nur in diesem Browser bleibt. Damit wird die Namensliste verschlüsselt,
        bevor sie zum Server geht: Dort liegt nur Zeichensalat, den ohne das Passwort niemand lesen kann. */

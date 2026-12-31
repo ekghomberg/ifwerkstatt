@@ -226,6 +226,8 @@ async function seiteLehrer(){
   $("#app").innerHTML=`<div class="w-lkopf">${wKopf("","Lehrkraft")}</div><section class="w-karte"><p class="muted">Lade …</p></section><div id="lb"></div>`;
   try{lProfil=await db.lProfil()}catch(e){lProfil=null}
   if(lProfil?.start)return ersteAnmeldung();   // Startpasswort: erst ein eigenes festlegen, vorher werden keine Namen gesichert
+  if(!lProfil)return lehrerLogin();
+  window.dispatchEvent(new Event("if5-teacher-authenticated"));
   if(lProfil){lsSet("if5-lprofil",{anrede:lProfil.anrede,name:lProfil.name});await namenBesitzer(lProfil.id)}
   if(db.online&&!lPlanGesendet&&lProfil?.chef){try{await db.lPlanUebertragen();lPlanGesendet=true}catch(e){toast("Stundenplan konnte nicht übertragen werden")}}
   await namenHolen();
