@@ -22,6 +22,7 @@ Vorhandene Tabellen aus InformatikWerkstatt und TechnikWerkstatt werden durch di
 - Schulferien 2026/27 wurden übertragen. Eine Lehrkraft kann die Klasse zusätzlich für 90 Minuten öffnen.
 - Der Notenexport enthielt keine Zeilen. Es wurden deshalb keine alten Noten angelegt.
 - Die 25 Vornamen werden nach der ersten Anmeldung der zuständigen Lehrkraft im Browser passwortbasiert verschlüsselt in `info5_teacher_vault` gespeichert; der Importdatensatz wird danach gelöscht. Namen oder UUID-Namens-Zuordnungen stehen nicht in GitHub.
+- Der Schülerplan zeigt den Namen der zugeordneten Lehrkraft; er enthält keine Schülernamen.
 
 ## Begrenzung der Kampf-Funktionen
 
